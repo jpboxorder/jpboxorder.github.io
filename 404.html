@@ -10,13 +10,20 @@
 <link rel="icon" href="icon.svg">
 <script>
 // 前の場所（daidai3132.github.io/pokeparcel-order/）で開かれたら、新しい場所へ移る（12/30〜）
+// 台湾・香港向けは pokeparcel-hktw-shop に1つにまとめた（12/30）。前の /pokeparcelhktw は新しいほうへ移る
+var PPO_HKTW = 'pokeparcel-hktw-shop';
+(function () {
+  if (!window.PPO_PATH_SHOP) return;
+  var seg = (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
+  if (seg === 'pokeparcelhktw' && new URLSearchParams(location.search).get('pv') !== '1') location.replace('/' + PPO_HKTW + location.search + location.hash);
+})();
 (function () {
   if (window.PPO_PATH_SHOP || location.hostname !== 'daidai3132.github.io') return;
   var q = new URLSearchParams(location.search);
   if (q.get('pv') === '1') return;
   var s = (q.get('s') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
   var a = (q.get('a') || '').toLowerCase();
-  var name = s || (a === 'hktw' ? 'pokeparcelhktw' : 'pokeparceljp');
+  var name = s || (a === 'hktw' ? PPO_HKTW : 'pokeparceljp');
   ['s', 'a'].forEach(function (k) { q.delete(k); });
   var rest = q.toString();
   location.replace('https://jpboxorder.github.io/' + name + (rest ? '?' + rest : '') + location.hash);
@@ -414,6 +421,19 @@ function applyShop(sh) {
   }
   document.title = (name || 'Shop') + ' · Order list';
   if (S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
+  if (!S.pv) ownEditLink();
+}
+// ページの一番下に小さい「⚙ 管理者」：作った人のスマホならそのまま直す画面、ほかの端末は暗証番号で開く画面へ
+function ownEditLink() {
+  if (document.getElementById('ownEdit')) return;
+  let m = null;
+  try { m = (JSON.parse(localStorage.getItem('ppo_make_mine') || '[]') || []).find(x => x && x.id === S.shopId && /^[A-Za-z0-9]{10,64}$/.test(String(x.key))); } catch (e) {}
+  const mk = window.PPO_PATH_SHOP ? '/make/' : 'make.html';
+  const a = document.createElement('a');
+  a.id = 'ownEdit'; a.href = m ? mk + '?edit=' + S.shopId + '.' + m.key : mk + '?shop=' + S.shopId + '&ig=' + encodeURIComponent(S.shop.ig || '');
+  a.textContent = '⚙ 管理者';
+  a.style.cssText = 'display:block;width:max-content;margin:28px auto 0;padding:8px 14px;font-size:12px;color:var(--sub,#999);opacity:.7;text-decoration:none;border:1px solid currentColor;border-radius:999px';
+  document.getElementById('root').after(a);
 }
 // 作る画面の見本（?pv=1）：同じ場所の作る画面からだけ受け取る
 window.addEventListener('message', e => {

@@ -357,6 +357,17 @@ $('rcGo').onclick = async () => {
   location.href = editUrl(r.id, r.key);
 };
 mineShow();
+// 注文ページの「⚙ 管理者」から（?shop=店ID&ig=）：このスマホが覚えていればそのまま直す画面、なければ暗証番号で開く
+(function () {
+  const q = new URLSearchParams(location.search), id = (q.get('shop') || '').toLowerCase();
+  if (!/^[a-z0-9-]{2,32}$/.test(id) || q.get('edit')) return;
+  const m = mineGet().find(x => x.id === id);
+  if (m) { location.replace(editUrl(m.id, m.key)); return; }
+  const ig = (q.get('ig') || '').toLowerCase().replace(/[^a-z0-9._]/g, '');
+  if (ig) $('ig').value = ig;
+  document.querySelector('h1').textContent = '自分の注文ページを直す';
+  $('rcOpen').click();
+})();
 window.MAKE_TEST = { M, setThemes, maskedJpeg };
 </script>
 </body>
