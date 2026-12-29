@@ -69,10 +69,18 @@ a.dm{display:inline-block;margin-top:8px;color:#7fb0ff;font-weight:700;font-size
 <div class="st"><div data-st="1" class="on">1 はじめに</div><div data-st="2">2 デザイン</div><div data-st="3">3 店の情報</div><div data-st="4">4 リンク</div></div>
 
 <section id="s1" class="on">
+  <div class="res" id="mine" style="display:none;margin-top:0"><b>前に作った店を直す</b><div id="mineList"></div></div>
   <label>社内の合言葉</label><input id="pass" type="password" autocomplete="off">
   <label>インスタのID <small>（注文のDMが届く先）</small></label><input id="ig" type="text" autocapitalize="off" autocomplete="off" placeholder="例：my.card.shop">
   <div class="err" id="e1"></div>
   <button class="btn" id="go1">次へ</button>
+  <button class="btn2" id="rcOpen">🔑 前に作った店を直す（別のスマホで作った）</button>
+  <div id="rc" style="display:none">
+    <p class="s" style="margin-top:12px">上の「社内の合言葉」と「インスタのID」を入れて、店を作ったときに決めた暗証番号を入れてください。</p>
+    <label>暗証番号</label><input id="rcPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+    <div class="err" id="eR"></div>
+    <button class="btn" id="rcGo">店を開いて直す</button>
+  </div>
 </section>
 
 <section id="s2">
@@ -80,9 +88,8 @@ a.dm{display:inline-block;margin-top:8px;color:#7fb0ff;font-weight:700;font-size
   <p class="s">💡 インスタの<b>「プロフィールを編集」</b>の画面がおすすめです（お知らせの吹き出しがロゴに重なりません）。</p>
   <input id="file" type="file" accept="image/*">
   <div id="cropArea" style="display:none">
-    <p class="s" style="margin-top:10px">指でなぞって、<b>ロゴを四角で囲んで</b>ください。投稿の並びも写っていれば、②で囲むと雰囲気がより近くなります（なくてもOK）。<b>囲んだ所だけ</b>を使います（ほかは黒く塗ってから送ります）。</p>
-    <div class="mode"><button data-mode="1" class="on">① ロゴを囲む</button><button data-mode="2">② 投稿の並び（あれば）</button></div>
-    <div class="cvw" id="cvw"><canvas id="cv"></canvas><div class="box" id="bx1" style="display:none"><i>①ロゴ</i></div><div class="box b2" id="bx2" style="display:none"><i>②投稿</i></div></div>
+    <p class="s" style="margin-top:10px">指でなぞって、<b>ロゴを四角で囲んで</b>ください。<b>囲んだ所だけ</b>を使います（ほかは黒く塗ってから送ります）。</p>
+    <div class="cvw" id="cvw"><canvas id="cv"></canvas><div class="box" id="bx1" style="display:none"><i>ロゴ</i></div></div>
   </div>
   <div class="lgrow" id="lgrow" style="display:none"><canvas id="logoCv" width="160" height="160"></canvas><p>これがロゴになります。<br>ロゴをタップすると、その色をボタンの色にできます。<span id="pickSw"></span></p></div>
   <button class="btn" id="aiBtn" style="display:none" disabled>AIで3つのデザインを作る</button>
@@ -100,6 +107,9 @@ a.dm{display:inline-block;margin-top:8px;color:#7fb0ff;font-weight:700;font-size
   <div class="slugv" id="slugV"></div>
   <label>WhatsApp番号 <small>（なくてもOK・国番号から）</small></label><input id="wa" type="tel" placeholder="例：+81 90 1234 5678">
   <div class="warn">⚠ ページを見た人は誰でもこの番号を見られます。仕事用の番号だけ入れてください。空にすると、WhatsAppのボタンは出ません。</div>
+  <label>暗証番号 <small>（4〜8けたの数字・別のスマホから直すときに使います）</small></label><input id="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8">
+  <label>暗証番号をもう一度</label><input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8">
+  <div class="slugv" id="pinV"></div>
   <label>インスタのDMの確かめ</label>
   <a class="dm" id="dmTest" target="_blank" rel="noopener">👉 押して、自分のDM画面が開くか確かめる</a>
   <div class="chk"><input type="checkbox" id="dmOk"><span>自分のアカウントのDMが開いた</span></div>
@@ -110,7 +120,7 @@ a.dm{display:inline-block;margin-top:8px;color:#7fb0ff;font-weight:700;font-size
 <section id="s4">
   <h1 style="margin-top:6px">できました 🎉</h1>
   <div class="res"><b>プロフィールに貼るリンク</b><div class="u" id="link"></div><button class="btn" data-copy="link">📋 リンクをコピー</button><button class="btn2" id="openMine">自分のページを開いて試す</button></div>
-  <div class="res"><b>直すときのリンク（自分だけ）</b><div class="u k" id="elink"></div><p class="s" style="margin-top:8px">名前・ロゴ・色・番号はここからいつでも直せます。人に見せないでください。</p><button class="btn2" data-copy="elink">📋 直すリンクをコピー</button></div>
+  <div class="res"><b>直すときのリンク（自分だけ）</b><div class="u k" id="elink"></div><p class="s" style="margin-top:8px">名前・ロゴ・色・番号はここからいつでも直せます。人に見せないでください。<br>このスマホでは、作る画面を開くと「前に作った店を直す」が出ます。</p><button class="btn" id="lineMe" style="background:#06c755;color:#fff">💬 直すリンクを自分にLINEで送る</button><p class="s" style="margin-top:6px">LINEが開いたら、送り先に「Keepメモ」か自分だけのトークを選んでください。</p><button class="btn2" data-copy="elink">📋 直すリンクをコピー</button></div>
 </section>
 <div class="toast" id="toast"></div>
 
@@ -129,7 +139,7 @@ function slugShow() { const v = slugOf($('slug').value); $('slugV').textContent 
 const M = { pass: '', ig: '', ai: false, img: null, b1: null, b2: null, mode: 1, pal: [], pick: '', themes: [], sel: -1, logo: '', edit: null, mood: '' };
 const WHY = {
   pass: '合言葉がちがいます。', ig: 'インスタのIDを確かめてください（英数字と . _ だけ）。', name: 'お店の名前を入れてください。', wa: 'WhatsApp番号は国番号から8〜15けたで入れてください。',
-  logo: 'ロゴの画像を確かめてください。', slugBad: 'ページのアドレスは英小文字・数字・- で2〜32字にしてください。', slugTaken: 'このアドレスはもう使われています。別の名前にしてください。', taken: 'このインスタIDのページはもうあります。直すときは「直すリンク」から開いてください。', key: '直すリンクが正しくありません。',
+  logo: 'ロゴの画像を確かめてください。', slugBad: 'ページのアドレスは英小文字・数字・- で2〜32字にしてください。', slugTaken: 'このアドレスはもう使われています。別の名前にしてください。', taken: 'このインスタIDのページはもうあります。直すときは「直すリンク」から開いてください。', key: '直すリンクが正しくありません。', pin: '暗証番号は4〜8けたの数字にしてください（1111・1234 のような番号は使えません）。', pinNo: 'インスタのIDか暗証番号がちがいます。暗証番号を決めていない店は、このページを教えてくれた人に聞いてください。', pinLock: '何度もまちがえたので、1時間あとにもう一度ためしてください。',
   limit1: '今日のAIの回数（3回）を使い切りました。下のロゴの色から選んでください。', limit: '今日のAIの回数を使い切りました。下のロゴの色から選んでください。',
   quota: 'AIの無料の回数を使い切りました。下のロゴの色から選んでください。', nokey: 'AIは今使えません。下のロゴの色から選んでください。', net: 'つながりませんでした。もう一度押してください。'
 };
@@ -170,20 +180,19 @@ $('file').onchange = e => {
   };
   im.src = URL.createObjectURL(f);
 };
-function setMode(n) { M.mode = n; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === String(n))); }
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(Number(b.dataset.mode)));
+function setMode(n) { M.mode = 1; }
 (function drag() {
   const w = $('cvw'); let st = null;
   const pt = e => { const r = $('cv').getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return [Math.max(0, Math.min(1, (p.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (p.clientY - r.top) / r.height))]; };
   const down = e => { if (!M.img) return; e.preventDefault(); st = pt(e); };
   const move = e => { if (!st) return; e.preventDefault(); const p = pt(e); const b = [Math.min(st[0], p[0]), Math.min(st[1], p[1]), Math.abs(p[0] - st[0]), Math.abs(p[1] - st[1])]; M['b' + M.mode] = b; showBox(); };
-  const up = () => { if (!st) return; st = null; const b = M['b' + M.mode]; if (b && (b[2] < 0.03 || b[3] < 0.015)) M['b' + M.mode] = null; showBox(); if (M.mode === 1 && M.b1) { setMode(2); } refresh(); };
+  const up = () => { if (!st) return; st = null; const b = M['b' + M.mode]; if (b && (b[2] < 0.03 || b[3] < 0.015)) M['b' + M.mode] = null; showBox(); refresh(); };
   w.addEventListener('mousedown', down); w.addEventListener('touchstart', down, { passive: false });
   addEventListener('mousemove', move); addEventListener('touchmove', move, { passive: false });
   addEventListener('mouseup', up); addEventListener('touchend', up);
 })();
 function showBox() {
-  [1, 2].forEach(n => { const b = M['b' + n], el = $('bx' + n); if (!b) { el.style.display = 'none'; return; } Object.assign(el.style, { display: 'block', left: b[0] * 100 + '%', top: b[1] * 100 + '%', width: b[2] * 100 + '%', height: b[3] * 100 + '%' }); });
+  [1].forEach(n => { const b = M['b' + n], el = $('bx' + n); if (!b) { el.style.display = 'none'; return; } Object.assign(el.style, { display: 'block', left: b[0] * 100 + '%', top: b[1] * 100 + '%', width: b[2] * 100 + '%', height: b[3] * 100 + '%' }); });
 }
 const px = (b, cv) => [Math.round(b[0] * cv.width), Math.round(b[1] * cv.height), Math.max(1, Math.round(b[2] * cv.width)), Math.max(1, Math.round(b[3] * cv.height))];
 // ロゴ：①の四角の真ん中を正方形に切る
@@ -216,7 +225,7 @@ function refresh() {
 function maskedJpeg() {
   const src = M.img, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
-  [M.b1, M.b2].filter(Boolean).forEach(b => { const [l, t, w, h] = px(b, src); x.drawImage(src, l, t, w, h, l, t, w, h); });
+  [M.b1].filter(Boolean).forEach(b => { const [l, t, w, h] = px(b, src); x.drawImage(src, l, t, w, h, l, t, w, h); });
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
 }
 $('aiBtn').onclick = async () => {
@@ -268,21 +277,35 @@ $('go3').onclick = async () => {
   ['name', 'bg', 'card', 'band', 'button', 'accent', 'font', 'pattern', 'radius'].forEach(k => keep[k] = th[k]);
   const slug = slugOf($('slug').value);
   if (!/^[a-z0-9-]{2,32}$/.test(slug)) { $('e3').textContent = WHY.slugBad; return; }
+  const pin = $('pin').value.trim();
+  if (pin || !M.edit || !M.edit.hasPin) {
+    if (!pin && !M.edit) { $('e3').textContent = '暗証番号を決めてください（別のスマホから直すときに使います）。'; return; }
+    if (pin && !pinOk(pin)) { $('e3').textContent = WHY.pin; return; }
+    if (pin && pin !== $('pin2').value.trim()) { $('e3').textContent = '暗証番号が2つでちがいます。'; return; }
+  }
   const o = { act: 'save', pass: M.pass, name, ig: M.ig, wa, logo: M.logo, theme: keep, slug };
+  if (pin) o.pin = pin;
   if (M.edit) { o.id = M.edit.id; o.key = M.edit.key; }
   $('go3').disabled = true; $('e3').textContent = '';
   const r = await api(o);
   $('go3').disabled = false;
   if (!r.ok) { $('e3').textContent = why(r.why); return; }
-  if (M.edit) M.edit.id = r.id;
+  if (M.edit) { M.edit.id = r.id; if (pin) M.edit.hasPin = true; }
   $('link').textContent = SITE ? SITE + r.id : BASE + '?s=' + r.id;
-  $('elink').textContent = (SITE ? SITE + 'make/' : BASE + 'make.html') + '?edit=' + r.id + '.' + r.key;
+  $('elink').textContent = editUrl(r.id, r.key);
+  M.done = { id: r.id, key: r.key, name };
+  mineAdd(r.id, r.key, name);
   step(4);
 };
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
   const s = $(b.dataset.copy).textContent;
   try { await navigator.clipboard.writeText(s); toast('コピーしました'); } catch (e) { const r = document.createRange(); r.selectNodeContents($(b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); toast('長押しでコピーしてください'); }
 });
+$('lineMe').onclick = () => {
+  const d = M.done || {};
+  const t = '【' + (d.name || '') + '】注文ページを直すリンク（人に送らない）\n' + $('elink').textContent;
+  location.href = 'https://line.me/R/share?text=' + encodeURIComponent(t);
+};
 $('openMine').onclick = () => { location.href = $('link').textContent; };
 $('name').addEventListener('input', () => { clearTimeout(sendPv.t); sendPv.t = setTimeout(sendPv, 400); });
 
@@ -292,7 +315,9 @@ $('name').addEventListener('input', () => { clearTimeout(sendPv.t); sendPv.t = s
   if (!m) return;
   const r = await api({ act: 'load', id: m[1], key: m[2] });
   if (!r.ok) { $('e1').textContent = WHY.key; return; }
-  M.edit = { id: String(r.id || m[1]).toLowerCase(), key: m[2], name: r.name }; M.ig = String(r.ig || ''); M.logo = String(r.logo || '');
+  M.edit = { id: String(r.id || m[1]).toLowerCase(), key: m[2], name: r.name, hasPin: !!r.hasPin };
+  mineAdd(M.edit.id, m[2], r.name);
+  $('pinV').textContent = r.hasPin ? '暗証番号は決めてあります。変えるときだけ入れてください。' : '⚠ まだ暗証番号を決めていません。ここで決めると、別のスマホからも直せます。'; M.ig = String(r.ig || ''); M.logo = String(r.logo || '');
   $('ig').value = M.ig; $('slug').value = r.id || ''; $('name').value = r.name || ''; $('wa').value = r.wa ? '+' + r.wa : '';
   // 直すときは合言葉なしで、今のデザインから始める（スクショを入れ直せばAIも使える）
   M.pass = ''; M.ai = false;
@@ -304,6 +329,34 @@ $('name').addEventListener('input', () => { clearTimeout(sendPv.t); sendPv.t = s
   document.querySelector('h1').textContent = '自分の注文ページを直す';
   step(2);
 })();
+// ===== このスマホで作った店を覚える（直すリンクを見失っても戻れるように）=====
+function editUrl(id, key) { return (SITE ? SITE + 'make/' : BASE + 'make.html') + '?edit=' + id + '.' + key; }
+const MINE = 'ppo_make_mine';
+function mineGet() { try { const a = JSON.parse(localStorage.getItem(MINE) || '[]'); return Array.isArray(a) ? a.filter(x => x && /^[a-z0-9-]{2,32}$/.test(x.id) && /^[A-Za-z0-9]{10,64}$/.test(x.key)) : []; } catch (e) { return []; } }
+function mineAdd(id, key, name) {
+  try { const a = mineGet().filter(x => x.key !== key); a.unshift({ id: String(id), key: String(key), name: String(name || id).slice(0, 40), at: Date.now() }); localStorage.setItem(MINE, JSON.stringify(a.slice(0, 10))); } catch (e) {}
+}
+function mineShow() {
+  const a = mineGet(); if (!a.length || M.edit) return;
+  const l = $('mineList'); l.innerHTML = '';
+  a.forEach(x => { const b = document.createElement('button'); b.className = 'btn2'; b.style.textAlign = 'left'; b.style.padding = '0 12px'; b.textContent = '✏️ ' + x.name + '（' + x.id + '）'; b.onclick = () => { location.href = editUrl(x.id, x.key); }; l.appendChild(b); });
+  $('mine').style.display = '';
+}
+// 暗証番号：4〜8けた・同じ数字だけ／並んだ数字は使わない
+function pinOk(p) { if (!/^\d{4,8}$/.test(p) || /^(\d)\1+$/.test(p)) return false; const up = '0123456789', dn = '9876543210'; return up.indexOf(p) < 0 && dn.indexOf(p) < 0; }
+$('rcOpen').onclick = () => { $('rc').style.display = ''; $('rcOpen').style.display = 'none'; $('rcPin').focus(); };
+$('rcGo').onclick = async () => {
+  const pass = $('pass').value.trim(), ig = $('ig').value.trim().replace(/^@/, '').toLowerCase(), pin = $('rcPin').value.trim();
+  if (!/^[a-z0-9._]{1,30}$/.test(ig)) { $('eR').textContent = WHY.ig; return; }
+  if (!/^\d{4,8}$/.test(pin)) { $('eR').textContent = WHY.pin; return; }
+  $('rcGo').disabled = true; $('eR').textContent = '';
+  const r = await api({ act: 'recover', pass, ig, pin });
+  $('rcGo').disabled = false;
+  if (!r.ok) { $('eR').textContent = why(r.why); return; }
+  mineAdd(r.id, r.key, r.name);
+  location.href = editUrl(r.id, r.key);
+};
+mineShow();
 window.MAKE_TEST = { M, setThemes, maskedJpeg };
 </script>
 </body>
