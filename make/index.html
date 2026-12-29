@@ -120,6 +120,8 @@ const API = (window.PPO && (PPO.api || String(PPO.feed || '').replace(/\?.*$/, '
 const BASE = location.href.replace(/[^/]*([?#].*)?$/, '');
 // 販売員のサイト（PPO_SITE＝例 https://jpboxorder.github.io/）では「サイト/店の名前」の形で出す
 const SITE = window.PPO_SITE || '';
+// 店の名前に使えない名前（表のスクリプトの SH_RESERVED と同じ）
+const SLUG_NG = { make: 1, index: 1, '404': 1, assets: 1, api: 1, admin: 1, shop: 1, pokeparceljp: 1, pokeparcelhktw: 1, 'pokeparcel-hktw': 1 };
 // アドレスの最後の名前：インスタのIDから作った案を最初に入れておき、変えたい人だけ書き換える
 const slugOf = s => String(s || '').toLowerCase().replace(/[._\s]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
 function slugShow() { const v = slugOf($('slug').value); $('slugV').textContent = '→ ' + (SITE ? SITE.replace(/^https:\/\//, '') + (v || '…') : '?s=' + (v || '…')); }
@@ -252,7 +254,7 @@ function sendPv() {
   if (!f.src) { f.src = 'index.html?pv=1&lang=ja'; f.onload = () => { f.ready = true; setTimeout(sendPv, 300); }; return; }
   if (f.ready) f.contentWindow.postMessage(msg, location.origin);
 }
-$('go2').onclick = () => { $('dmTest').href = 'https://ig.me/m/' + encodeURIComponent(M.ig); if (!$('slug').value) $('slug').value = M.edit ? M.edit.id : slugOf(M.ig); slugShow(); step(3); };
+$('go2').onclick = () => { $('dmTest').href = 'https://ig.me/m/' + encodeURIComponent(M.ig); if (!$('slug').value) { let d = M.edit ? M.edit.id : slugOf(M.ig); if (!M.edit && SLUG_NG[d]) d = (d + '-shop').slice(0, 32); $('slug').value = d; } slugShow(); step(3); };
 $('slug').addEventListener('input', slugShow);
 
 // ===== 3 店の情報 → 保存 =====
