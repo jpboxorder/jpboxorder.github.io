@@ -387,6 +387,11 @@ async function load() {
   if (window.PPO_PATH_SHOP && !S.shopId && !S.pv && !ownMark) { S.data = null; S.err = 'shop'; }
   if (shopP) {
     const sh = await shopP;
+    // 店の名前（アドレス）を変えた店：前のアドレスで開かれたら新しいほうへ移る
+    if (sh && sh.moved && /^[a-z0-9-]{2,32}$/.test(sh.moved) && sh.moved !== S.shopId) {
+      if (window.PPO_PATH_SHOP && !qs.get('s')) { location.replace('/' + sh.moved + location.search + location.hash); return; }
+      qs.set('s', sh.moved); location.replace(location.pathname + '?' + qs.toString() + location.hash); return;
+    }
     if (sh && sh.ok) applyShop(sh); else { S.data = null; S.err = sh && sh.stop ? 'stop' : 'shop'; S.stopped = !!(sh && sh.stop); }
   }
   if (S.shop && S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }

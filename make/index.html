@@ -60,6 +60,7 @@ a.dm{display:inline-block;margin-top:8px;color:#7fb0ff;font-weight:700;font-size
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:900;padding:11px 18px;border-radius:999px;display:none;z-index:9}
 .load{display:inline-block;width:16px;height:16px;border:2px solid #111;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes r{to{transform:rotate(360deg)}}
+.slugv{font-size:13px;opacity:.75;margin:-4px 0 10px;word-break:break-all}
 </style>
 </head>
 <body>
@@ -94,6 +95,8 @@ a.dm{display:inline-block;margin-top:8px;color:#7fb0ff;font-weight:700;font-size
 
 <section id="s3">
   <label>お店の名前</label><input id="name" type="text" maxlength="40" placeholder="例：Poke Card Shop">
+  <label>ページのアドレス <small>（英小文字・数字・- だけ。あとで変えてもOK）</small></label><input id="slug" type="text" maxlength="32" autocapitalize="off" autocomplete="off" placeholder="例：my-card-shop">
+  <div class="slugv" id="slugV"></div>
   <label>WhatsApp番号 <small>（なくてもOK・国番号から）</small></label><input id="wa" type="tel" placeholder="例：+81 90 1234 5678">
   <div class="warn">⚠ ページを見た人は誰でもこの番号を見られます。仕事用の番号だけ入れてください。空にすると、WhatsAppのボタンは出ません。</div>
   <label>インスタのDMの確かめ</label>
@@ -117,10 +120,13 @@ const API = (window.PPO && (PPO.api || String(PPO.feed || '').replace(/\?.*$/, '
 const BASE = location.href.replace(/[^/]*([?#].*)?$/, '');
 // 販売員のサイト（PPO_SITE＝例 https://jpboxorder.github.io/）では「サイト/店の名前」の形で出す
 const SITE = window.PPO_SITE || '';
+// アドレスの最後の名前：インスタのIDから作った案を最初に入れておき、変えたい人だけ書き換える
+const slugOf = s => String(s || '').toLowerCase().replace(/[._\s]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+function slugShow() { const v = slugOf($('slug').value); $('slugV').textContent = '→ ' + (SITE ? SITE.replace(/^https:\/\//, '') + (v || '…') : '?s=' + (v || '…')); }
 const M = { pass: '', ig: '', ai: false, img: null, b1: null, b2: null, mode: 1, pal: [], pick: '', themes: [], sel: -1, logo: '', edit: null, mood: '' };
 const WHY = {
   pass: '合言葉がちがいます。', ig: 'インスタのIDを確かめてください（英数字と . _ だけ）。', name: 'お店の名前を入れてください。', wa: 'WhatsApp番号は国番号から8〜15けたで入れてください。',
-  logo: 'ロゴの画像を確かめてください。', taken: 'このインスタIDのページはもうあります。直すときは「直すリンク」から開いてください。', key: '直すリンクが正しくありません。',
+  logo: 'ロゴの画像を確かめてください。', slugBad: 'ページのアドレスは英小文字・数字・- で2〜32字にしてください。', slugTaken: 'このアドレスはもう使われています。別の名前にしてください。', taken: 'このインスタIDのページはもうあります。直すときは「直すリンク」から開いてください。', key: '直すリンクが正しくありません。',
   limit1: '今日のAIの回数（3回）を使い切りました。下のロゴの色から選んでください。', limit: '今日のAIの回数を使い切りました。下のロゴの色から選んでください。',
   quota: 'AIの無料の回数を使い切りました。下のロゴの色から選んでください。', nokey: 'AIは今使えません。下のロゴの色から選んでください。', net: 'つながりませんでした。もう一度押してください。'
 };
@@ -246,7 +252,8 @@ function sendPv() {
   if (!f.src) { f.src = 'index.html?pv=1&lang=ja'; f.onload = () => { f.ready = true; setTimeout(sendPv, 300); }; return; }
   if (f.ready) f.contentWindow.postMessage(msg, location.origin);
 }
-$('go2').onclick = () => { $('dmTest').href = 'https://ig.me/m/' + encodeURIComponent(M.ig); step(3); };
+$('go2').onclick = () => { $('dmTest').href = 'https://ig.me/m/' + encodeURIComponent(M.ig); if (!$('slug').value) $('slug').value = M.edit ? M.edit.id : slugOf(M.ig); slugShow(); step(3); };
+$('slug').addEventListener('input', slugShow);
 
 // ===== 3 店の情報 → 保存 =====
 $('go3').onclick = async () => {
@@ -256,12 +263,15 @@ $('go3').onclick = async () => {
   if (!$('dmOk').checked) { $('e3').textContent = '上のリンクで、自分のDMが開くか確かめてから印を付けてください。'; return; }
   const th = M.themes[M.sel], keep = {};
   ['name', 'bg', 'card', 'band', 'button', 'accent', 'font', 'pattern', 'radius'].forEach(k => keep[k] = th[k]);
-  const o = { act: 'save', pass: M.pass, name, ig: M.ig, wa, logo: M.logo, theme: keep };
+  const slug = slugOf($('slug').value);
+  if (!/^[a-z0-9-]{2,32}$/.test(slug)) { $('e3').textContent = WHY.slugBad; return; }
+  const o = { act: 'save', pass: M.pass, name, ig: M.ig, wa, logo: M.logo, theme: keep, slug };
   if (M.edit) { o.id = M.edit.id; o.key = M.edit.key; }
   $('go3').disabled = true; $('e3').textContent = '';
   const r = await api(o);
   $('go3').disabled = false;
   if (!r.ok) { $('e3').textContent = why(r.why); return; }
+  if (M.edit) M.edit.id = r.id;
   $('link').textContent = SITE ? SITE + r.id : BASE + '?s=' + r.id;
   $('elink').textContent = (SITE ? SITE + 'make/' : BASE + 'make.html') + '?edit=' + r.id + '.' + r.key;
   step(4);
@@ -279,8 +289,8 @@ $('name').addEventListener('input', () => { clearTimeout(sendPv.t); sendPv.t = s
   if (!m) return;
   const r = await api({ act: 'load', id: m[1], key: m[2] });
   if (!r.ok) { $('e1').textContent = WHY.key; return; }
-  M.edit = { id: m[1], key: m[2], name: r.name }; M.ig = String(r.ig || ''); M.logo = String(r.logo || '');
-  $('ig').value = M.ig; $('name').value = r.name || ''; $('wa').value = r.wa ? '+' + r.wa : '';
+  M.edit = { id: String(r.id || m[1]).toLowerCase(), key: m[2], name: r.name }; M.ig = String(r.ig || ''); M.logo = String(r.logo || '');
+  $('ig').value = M.ig; $('slug').value = r.id || ''; $('name').value = r.name || ''; $('wa').value = r.wa ? '+' + r.wa : '';
   // 直すときは合言葉なしで、今のデザインから始める（スクショを入れ直せばAIも使える）
   M.pass = ''; M.ai = false;
   const lc = $('logoCv'), im = new Image();
