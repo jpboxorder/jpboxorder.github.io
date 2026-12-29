@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="/">
+<script>window.PPO_PATH_SHOP=1;</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0907">
+<title>PokeParcel JP · Order list</title>
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="brand.js"></script>
+<style>
+:root{--bg:#0a0907;--card:#14120d;--line:#5a4a20;--gold:#f2c14e;--sub:#cfc8b8;--txt:#fff;--red:#d7261e;--wa:#25D366}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt)}
+body{font-family:'Noto Sans KR','Noto Sans TC',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:150px}
+:lang(zh-Hant) body,body:lang(zh-Hant){font-family:'Noto Sans TC','Noto Sans KR',system-ui,sans-serif}
+button,input,select{font-family:inherit}
+.yen{font-variant-numeric:tabular-nums}
+/* 上の帯：言語と通貨 */
+.head{position:sticky;top:0;z-index:20;background:rgba(10,9,7,.96);backdrop-filter:blur(6px)}
+.tools{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 12px;background:rgba(10,9,7,.94);border-bottom:1px solid #2a2418;backdrop-filter:blur(6px)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--sub);font-size:13px;font-weight:700;padding:7px 11px;min-width:40px}
+.seg button.on{background:var(--gold);color:#111}
+.cur{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--txt);font-size:13px;font-weight:700;padding:7px 26px 7px 12px;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+/* 頭（小さく：開いてすぐ商品が見える） */
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+.top img{width:44px;height:44px;flex:none}
+.top b{display:block;font-size:19px;font-weight:900;color:var(--gold);line-height:1.15}
+.top span{display:block;font-size:11.5px;color:#eee}
+.top h1{margin:0 0 0 auto;font-size:15px;font-weight:900;color:var(--gold);text-align:right;line-height:1.25}
+.top h1 small{display:block;font-size:10.5px;font-weight:400;color:var(--sub)}
+.steps{display:flex;gap:6px;margin:8px 16px 0}
+.steps div{flex:1;background:var(--card);border:1px solid #4a3d1c;border-radius:8px;padding:5px 4px;text-align:center;font-size:11.5px;line-height:1.3;color:#eee}
+.steps i{font-style:normal;color:var(--gold);font-weight:900;margin-right:3px}
+/* 切り替えと検索 */
+.nav{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;scrollbar-width:none;border-bottom:1px solid #2a2418}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;border:1px solid var(--line);background:var(--card);color:#eee;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.nav button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.srch{position:relative;padding:0 12px 8px}
+.srch input{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:#fff;font-size:16px;padding:0 36px 0 12px}
+.srch input:focus{outline:none;border-color:var(--gold)}
+.srch input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.srch button{position:absolute;right:16px;top:3px;width:32px;height:32px;border:0;background:none;color:var(--sub);font-size:16px;display:none}
+.srch.has button{display:block}
+section[data-sec]{scroll-margin-top:140px}
+.tag.fs{background:#d7261e;color:#fff}.tag.fs span{color:#fff}#nav button[data-nav="sale"]{background:#d7261e;color:#fff;border-color:#d7261e}
+.again{display:block;width:calc(100% - 32px);margin:12px 16px 0;padding:12px;border:1.5px dashed var(--gold);border-radius:10px;background:none;color:var(--gold);font-weight:900;font-size:14.5px}
+/* シングル */
+.sg{display:flex;align-items:center;gap:10px;margin:0 16px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.sg img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:6px;flex:none}
+.sg .nm{flex:1;font-weight:800;font-size:14px}
+.sg .pr{color:var(--gold);font-weight:900;text-align:right;white-space:nowrap}
+.sg .pr small{display:block;font-size:10.5px;color:var(--sub);font-weight:400}
+.sgn{margin:0 16px 10px;font-size:12.5px;color:var(--sub)}
+h2{margin:22px 16px 10px;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:900;padding:4px 14px;transform:skewX(-14deg)}
+.tag>span{display:inline-block;transform:skewX(14deg)}
+/* おすすめ */
+.rc{position:relative;margin:0 16px 14px;padding:14px;border:2px solid var(--gold);border-radius:10px;background:var(--card)}
+.rc .hd{display:flex;gap:12px;align-items:center}
+.rc img{width:80px;height:80px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.rc .nm{font-weight:900;font-size:17px;line-height:1.3}
+.rc .rib{position:absolute;top:-12px;right:12px;font-size:12px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.lab{font-size:12px;color:#e9dcc0;font-weight:700;display:block;margin-bottom:2px;white-space:nowrap}
+.ptag{display:inline-block;padding:3px 12px;transform:skewX(-14deg);background:var(--bg);border:1.5px solid var(--gold);color:var(--gold);font-weight:900;font-size:19px}
+.ptag>span{display:inline-block;transform:skewX(14deg)}
+.fx{display:block;font-size:11.5px;color:var(--sub);margin-top:3px}
+/* 一覧 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}
+.c{border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--card);display:flex;flex-direction:column}
+.c img{width:100%;height:92px;object-fit:contain;background:#fff;border-radius:6px}
+.c .nm{font-size:13px;font-weight:800;margin:6px 0 2px;line-height:1.3;flex:1}
+.c .opt{margin-top:6px;gap:4px}
+.c .pr{font-size:14px;color:var(--gold);font-weight:900}
+.c .lab{font-size:10.5px;margin:0}
+.c .fx{font-size:10.5px;margin-top:1px}
+.c.has{border-color:var(--gold)}
+/* 数の欄 */
+.st{display:flex;align-items:center;gap:4px;flex:none}
+.b{width:34px;height:34px;border-radius:8px;border:1.5px solid #6b5a2c;background:var(--card);color:#fff;font-size:19px;font-weight:900;padding:0;line-height:1}
+.b.p{background:var(--gold);border-color:var(--gold);color:#111}
+.q{width:38px;height:34px;border:1.5px solid #3a3222;border-radius:8px;background:#0d0c09;color:#fff;text-align:center;font-weight:900;font-size:16px;padding:0}
+.q:focus{outline:none;border-color:var(--gold)}
+.q.n{border-color:var(--gold);color:var(--gold)}
+.rc .b{width:38px;height:38px}.rc .q{width:44px;height:38px;font-size:17px}
+.c .b{width:30px;height:30px;font-size:16px;border-radius:7px}.c .q{width:32px;height:30px;font-size:14px;border-radius:7px}
+.note{margin:22px 16px 0;padding:12px 14px;border:1px solid #3a3222;border-radius:10px;font-size:12.5px;color:var(--sub);line-height:1.7}
+.note b{color:var(--gold)}
+.msg{margin:30px 16px;padding:16px;border:1px solid var(--line);border-radius:10px;text-align:center;color:var(--sub);line-height:1.7}
+/* 下の帯 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(10,9,7,.97);padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bar .t{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.bar .t span{font-size:13px;color:var(--sub);line-height:1.45}
+.bar .t small{display:block;font-size:11px;opacity:.8}
+.bar .t .r{text-align:right}
+.bar .t b{color:var(--gold);font-size:22px;font-weight:900;display:block;line-height:1.1}
+.bar .bt{display:flex;gap:8px}
+.bar button{height:50px;border:0;border-radius:12px;font-weight:900;font-size:16px}
+.red{flex:1;background:var(--red);color:#fff}.wa{flex:1;background:var(--wa);color:#fff}
+.bar button:disabled{opacity:.35}
+body.empty .bar{display:none}
+body.empty{padding-bottom:30px}
+.sw{display:inline-flex;flex:none}
+.b.add{width:40px;height:34px;border-radius:999px;font-size:20px}
+.rc .b.add{width:46px;height:38px}
+.c .b.add{width:36px;height:30px}
+/* 確認の画面 */
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.on{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.sheet .in{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#12100b;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 10px;font-size:18px;font-weight:900;color:var(--gold)}
+.sheet .ln{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:8px 0;border-bottom:1px solid #2a2418}
+.sheet .ln .nm2{flex:1;min-width:0;line-height:1.35}
+.sheet .ln .nm2 small{display:block;color:var(--gold);font-weight:700;font-size:13px;margin-top:2px}
+.sheet .ln .rm{flex:none;width:34px;height:34px;border:1px solid #4a3d1c;border-radius:8px;background:none;color:var(--sub);font-size:15px}
+.bar .t{cursor:pointer}
+.bar .lk{display:inline-block;margin-top:3px;color:var(--gold);font-weight:700;font-size:12.5px;text-decoration:underline}
+.sheet .two{display:flex;gap:8px}.sheet .two .go{flex:1;font-size:15px}
+.sheet .sum{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;font-weight:900}
+.sheet .sum b{font-size:22px;color:var(--gold)}
+.sheet .fxl{text-align:right;font-size:12.5px;color:var(--sub)}
+.sheet ul{margin:14px 0;padding:12px 14px 12px 30px;border:1px solid #4a3d1c;border-radius:10px;background:var(--card);font-size:13px;line-height:1.7;color:#eee}
+.sheet .go{width:100%;height:54px;border:0;border-radius:12px;font-weight:900;font-size:17px;margin-top:4px}
+.sheet .x{width:100%;height:44px;border:0;background:none;color:var(--sub);font-size:14px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:900;padding:12px 18px;border-radius:999px;z-index:60;display:none;max-width:90vw;text-align:center;font-size:14px}
+.toast button{margin-left:10px;border:0;background:#111;color:var(--gold);font-weight:900;border-radius:999px;padding:6px 12px;font-size:13px}
+.bar .fr{border:1px solid var(--line);background:none;color:var(--sub);height:30px!important;font-size:12.5px!important;font-weight:700!important;border-radius:999px!important;padding:0 10px;margin-top:4px}
+body.stale .yen,body.stale .ptag,body.stale .c .pr,body.stale .sg .pr,body.stale .fx,body.stale .sheet .sum,body.stale .sheet .fxl,body.stale .ln .nm2 small{visibility:hidden}
+.stl{margin:10px 16px 0;padding:10px 12px;border:1.5px solid var(--red);border-radius:10px;color:var(--txt);font-weight:700;font-size:13.5px;line-height:1.55}
+.stl b{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.sale{margin:10px 16px 0;padding:10px 12px;border-radius:10px;background:var(--red);color:#fff;font-weight:900;font-size:14px;text-align:center;letter-spacing:.02em}
+s.was{color:var(--sub);font-weight:400;font-size:.82em;margin-right:6px;text-decoration-thickness:2px;text-decoration-color:#ff3b30}
+.sale .left{display:block;font-size:1.35em;margin-top:2px;letter-spacing:.03em}
+.sp{color:#ff3b30;font-weight:900;font-size:1.3em;letter-spacing:.01em}
+.ptag.on{border-color:#ff3b30}
+.c.fsc{border:2px solid #ff3b30;position:relative}
+.c.fsc::before{content:'SALE';position:absolute;top:6px;left:6px;z-index:1;background:#ff3b30;color:#fff;font-weight:900;font-size:11px;padding:2px 7px;border-radius:4px;letter-spacing:.05em}
+.c.fsc .pr{font-size:15px}
+.ptag s.was{color:inherit;opacity:.7}
+.pr.ask,.ptag.ask{color:var(--sub);font-weight:700;font-size:13px}
+.sheet .clr{width:100%;height:40px;border:1px solid #5a2a20;background:none;color:#ff9b8f;border-radius:10px;font-size:14px;font-weight:700;margin:4px 0 10px}
+
+/* パソコン・タブレットの横長の画面（12/30 荒屋さん「PC見にくい・1画面の表示量を増やす」）：スマホ（700px未満）は今まで通り */
+@media (min-width:700px){
+  #root{max-width:1440px;margin:0 auto}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .sale{font-size:20px;padding:14px}
+  section[data-sec="sale"] .grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+  section[data-sec="sale"] h2{font-size:26px}
+  section[data-sec="sale"] .c{padding:14px}
+  section[data-sec="sale"] .c img{height:230px}
+  section[data-sec="sale"] .c .nm{font-size:20px;margin:10px 0 4px}
+  section[data-sec="sale"] .c .pr{font-size:26px}
+  section[data-sec="sale"] .c .b{width:48px;height:48px;font-size:24px}
+  section[data-sec="sale"] .c .lab{font-size:13px}
+  section[data-sec="sale"] .c .fx{font-size:13px}
+  section[data-sec="sale"] .c.fsc::before{font-size:16px;padding:4px 12px;top:10px;left:10px}
+  .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px 12px;padding:6px 16px 0}
+  .recs .rc{margin:0}
+}
+@media (min-width:1100px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  section[data-sec="sgl"]{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 8px;padding:0 16px}
+  section[data-sec="sgl"] h2,section[data-sec="sgl"] .sgn{grid-column:1/-1;margin-left:0;margin-right:0}
+  section[data-sec="sgl"] .sg{margin:0 0 8px}
+}
+</style>
+</head>
+<body>
+<div class="head">
+<div class="tools">
+  <div class="seg" id="langs"></div>
+  <select class="cur" id="cur" aria-label="currency"></select>
+</div>
+<div class="nav" id="nav"></div>
+<div class="srch" id="srch"><input id="q" type="search" enterkeyhint="search" autocomplete="off"><button id="qx" aria-label="clear">✕</button></div>
+</div>
+<div id="root"></div>
+<div class="bar" id="bar"></div>
+<div class="sheet" id="sheet"><div class="bg" data-close></div><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+// ===== 言葉 =====
+const T = {
+  ko: {
+    sub: '일본판 미개봉 BOX · Japan → Worldwide', h1: '주문표 · ORDER', asof: '가격 기준',
+    s1: '＋로 선택', s2: '내용 확인', s3: 'DM에 붙여넣기',
+    fs: 'FLASH SALE', fsH: '기간 한정 가격', rec: '추천', recH: '지금 추천 BOX', poke: '포켓몬', op: '원피스', etc: '그 외',
+    yes: '슈링크 있음', no: '슈링크 없음', box: '박스', items: '상품가',
+    barNote: '+ 배송비 · PayPal 수수료(5%) 별도', dm: '복사해서 DM으로', wa: 'WhatsApp',
+    chk: '주문 내용 확인', total: '합계',
+    n1: '가격은 참고용이며, 견적 시점에 바뀔 수 있어요.', n2: '결제는 엔화 기준이에요. 다른 통화는 참고용이에요.', n3: '배송비와 PayPal 수수료(5%)는 별도예요. Wise·MOIN은 수수료 없음.',
+    goDm: 'OK, 복사하고 DM 열기', goWa: 'OK, WhatsApp으로 보내기', back: '돌아가기', list: '선택 목록 보기', rm: '삭제',
+    copied: '복사했어요! DM에 붙여넣고 보내주세요.', copyFail: '복사가 안 됐어요. 아래 내용을 길게 눌러 복사해 주세요.',
+    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1장', find: '상품 검색', none: '찾는 상품이 없어요. DM으로 물어봐 주세요.', again: (d, b) => `이전에 고른 상품 다시 넣기 (${d} · ${b}박스)`, miss: n => `지금 없는 상품 ${n}개는 뺐어요.`, clear: '전부 지우기', undo: '되돌리기', cleared: '전부 지웠어요.', fresh: '↺ 새로 고르기',
+    single: '랜덤 1장당 가격이에요. 장수를 골라 주세요.', card: '장', load: '가격을 불러오는 중…', fail: '가격을 불러오지 못했어요. DM으로 물어봐 주세요.', stale: '가격이 최신인지 확인되지 않았어요. 가격은 DM으로 확인해 주세요.', staleSub: '상품과 수량을 골라 DM으로 보내 주시면, 최신 가격으로 안내해 드려요.', stop: '이 페이지는 지금 사용할 수 없어요.', pv: '미리보기입니다', ask: '가격 DM 문의', askSum: '+ DM 문의 상품은 별도', saleTill: t => `🔥 FLASH SALE · ${t}까지`, left: (h, m) => (h ? `${h}시간 ` : '') + `${m}분 남음`,
+    hi: '안녕하세요! 주문하고 싶어요 🙏', tline: (b, y) => `합계 ${b}박스 / ${y} (상품가만 · 배송비·PayPal 수수료 별도)`,
+    fxline: v => `≈ ${v} (결제는 엔화 기준 · 참고용)`, pline: t => `가격 기준 ${t} · 견적 시 바뀔 수 있어요`
+  },
+  en: {
+    sub: 'Sealed Japanese BOX · Japan → Worldwide', h1: 'ORDER LIST', asof: 'Prices as of',
+    s1: 'Tap ＋ to pick', s2: 'Check', s3: 'Paste in our chat',
+    fs: 'FLASH SALE', fsH: 'Limited-time prices', rec: 'PICK', recH: 'Recommended', poke: 'Pokémon', op: 'ONE PIECE', etc: 'Others',
+    yes: 'With shrink', no: 'No shrink', box: 'boxes', items: 'items',
+    barNote: '+ shipping · PayPal fee (5%) extra', dm: 'Copy & open DM', wa: 'WhatsApp',
+    chk: 'Check your order', total: 'Total',
+    n1: 'Prices are a guide and may change at the time of your quote.', n2: 'Charged in JPY. Other currencies are estimates.', n3: 'Shipping and PayPal fee (5%) are extra. Wise has no fee.',
+    goDm: 'OK, copy & open DM', goWa: 'OK, send on WhatsApp', back: 'Back', list: 'View my list', rm: 'Remove',
+    copied: 'Copied! Paste it in our DM and send.', copyFail: 'Could not copy. Long-press the text below to copy it.',
+    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: 'each', find: 'Search', none: 'No match. Please ask us in DM.', again: (d, b) => `Add my previous picks again (${d} · ${b} boxes)`, miss: n => `${n} item(s) are not available now and were left out.`, clear: 'Clear all', undo: 'Undo', cleared: 'Cleared.', fresh: '↺ Start a new list',
+    single: 'Price per card (random). Choose how many cards.', card: 'cards', load: 'Loading prices…', fail: 'Could not load prices. Please ask us in DM.', stale: 'Prices may not be up to date. Please confirm the price by DM.', staleSub: 'Pick items and quantities and send them by DM. We will reply with the current price.', stop: 'This page is not available right now.', pv: 'This is a preview', ask: 'Ask in DM', askSum: '+ Ask-in-DM items not included', saleTill: t => `🔥 FLASH SALE · until ${t}`, left: (h, m) => 'Ends in ' + (h ? `${h}h ` : '') + `${m} min`,
+    hi: 'Hi! I would like to order 🙏', tline: (b, y) => `Total ${b} boxes / ${y} (items only · shipping & PayPal fee extra)`,
+    fxline: v => `≈ ${v} (charged in JPY · estimate)`, pline: t => `Prices as of ${t} JST · may change at quote`
+  },
+  ja: {
+    sub: '日本の未開封BOX · Japan → Worldwide', h1: '注文表 · ORDER', asof: '価格の時刻',
+    s1: '＋で選ぶ', s2: '内容を確認', s3: 'DMに貼る',
+    fs: 'FLASH SALE', fsH: '期間限定の価格', rec: 'おすすめ', recH: 'いまのおすすめBOX', poke: 'ポケモン', op: 'ワンピース', etc: 'その他',
+    yes: 'シュリンクあり', no: 'シュリンクなし', box: '箱', items: '商品代',
+    barNote: '+ 送料・PayPal手数料(5%)は別', dm: 'コピーしてDMへ', wa: 'WhatsApp',
+    chk: '注文内容の確認', total: '合計',
+    n1: '価格は目安です。お見積もりの時点で変わることがあります。', n2: 'お支払いは円で計算します。ほかの通貨は目安です。', n3: '送料とPayPal手数料(5%)は別です。Wise・MOINは手数料なし。',
+    goDm: 'OK、コピーしてDMを開く', goWa: 'OK、WhatsAppで送る', back: '戻る', list: '選んだ商品を見る', rm: '削除',
+    copied: 'コピーしました！DMに貼って送ってください。', copyFail: 'コピーできませんでした。下の文を長押ししてコピーしてください。',
+    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1枚', find: '商品を探す', none: '見つかりません。DMでお問い合わせください。', again: (d, b) => `前に選んだ商品をもう一度入れる（${d}・${b}箱）`, miss: n => `今はない商品${n}つを外しました。`, clear: '全部消す', undo: '元に戻す', cleared: '全部消しました。', fresh: '↺ 新しく選び直す',
+    single: 'ランダムの1枚あたりの値段です。枚数を選んでください。', card: '枚', load: '価格を読み込み中…', fail: '価格を読み込めませんでした。DMでお問い合わせください。', stale: '値段が最新か確かめられていません。値段はDMで確認してください。', staleSub: '商品と数を選んでDMで送ってください。今の値段でお返事します。', stop: 'このページは今使えません。', pv: 'これは見本です', ask: '価格はDMで', askSum: '＋DMで聞く商品は別', saleTill: t => `🔥 セール中・${t}まで`, left: (h, m) => 'あと' + (h ? `${h}時間` : '') + `${m}分`,
+    hi: 'こんにちは！注文したいです🙏', tline: (b, y) => `合計 ${b}箱 / ${y}（商品代のみ・送料とPayPal手数料は別）`,
+    fxline: v => `≈ ${v}（お支払いは円で計算・目安）`, pline: t => `価格の時刻 ${t}・お見積もりで変わることがあります`
+  },
+  zh: {
+    sub: '日版未拆封 BOX · Japan → Worldwide', h1: '訂購表 · ORDER', asof: '價格時間',
+    s1: '按＋選擇', s2: '確認', s3: '貼到私訊',
+    fs: 'FLASH SALE', fsH: '限時特價', rec: '推薦', recH: '本日推薦 BOX', poke: '寶可夢', op: '航海王', etc: '其他',
+    yes: '有膜', no: '無膜', box: '盒', items: '商品價',
+    barNote: '+ 運費 · PayPal 手續費 (5%) 另計', dm: '複製並開啟私訊', wa: 'WhatsApp',
+    chk: '確認訂單內容', total: '合計',
+    n1: '價格僅供參考，報價時可能會有變動。', n2: '以日圓計價付款，其他幣別僅供參考。', n3: '運費與 PayPal 手續費 (5%) 另計。Wise 無手續費。',
+    goDm: 'OK，複製並開啟私訊', goWa: 'OK，用 WhatsApp 傳送', back: '返回', list: '查看已選商品', rm: '刪除',
+    copied: '已複製！請貼到私訊後傳送。', copyFail: '無法複製，請長按下方文字複製。',
+    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '每張', find: '搜尋商品', none: '找不到商品，請私訊詢問。', again: (d, b) => `再次加入上次選的商品（${d}・${b} 盒）`, miss: n => `有 ${n} 項商品目前沒有，已移除。`, clear: '全部清除', undo: '復原', cleared: '已全部清除。', fresh: '↺ 重新選擇',
+    single: '隨機單張價格，請選擇張數。', card: '張', load: '價格讀取中…', fail: '無法讀取價格，請私訊詢問。', stale: '價格可能不是最新的，請透過私訊確認價格。', staleSub: '請選好商品與數量後私訊給我們，我們會以最新價格回覆。', stop: '此頁面目前無法使用。', pv: '這是預覽', ask: '價格請私訊', askSum: '+ 私訊詢價商品另計', saleTill: t => `🔥 限時特價 · 至 ${t}`, left: (h, m) => '剩 ' + (h ? `${h} 小時 ` : '') + `${m} 分鐘`,
+    hi: '您好！我想訂購 🙏', tline: (b, y) => `合計 ${b} 盒 / ${y}（僅商品價 · 運費與 PayPal 手續費另計）`,
+    fxline: v => `≈ ${v}（以日圓計價 · 僅供參考）`, pline: t => `價格時間 ${t} · 報價時可能變動`
+  }
+};
+const LANGS = [['ko', '한국어'], ['en', 'EN'], ['zh', '中文'], ['ja', '日本語']];
+const CURS = ['JPY', 'KRW', 'USD', 'EUR', 'GBP', 'AUD', 'NZD', 'CAD', 'HKD', 'TWD', 'CNY'];
+const SYM = { JPY: '¥', KRW: '₩', USD: 'US$', EUR: '€', GBP: '£', AUD: 'A$', NZD: 'NZ$', CAD: 'C$', HKD: 'HK$', TWD: 'NT$', CNY: 'CN¥' };
+const DEC0 = { JPY: 1, KRW: 1, TWD: 1 };
+
+// ===== 言語と通貨の最初の選び方（スマホの設定から） =====
+function pickLang(list) {
+  for (const l of list) {
+    const s = String(l || '').toLowerCase();
+    if (s.startsWith('ko')) return 'ko';
+    if (s.startsWith('zh')) return 'zh';
+    if (s.startsWith('en')) return 'en';
+    if (s.startsWith('ja')) return 'ja';
+  }
+  return 'en';
+}
+function pickCur(list) {
+  const s = String(list[0] || '').toLowerCase();
+  const reg = (s.split('-')[1] || '').toUpperCase();
+  const byReg = { KR: 'KRW', US: 'USD', GB: 'GBP', AU: 'AUD', NZ: 'NZD', CA: 'CAD', HK: 'HKD', TW: 'TWD', CN: 'CNY', SG: 'USD', JP: 'JPY' };
+  const euro = ['DE', 'FR', 'ES', 'IT', 'NL', 'BE', 'AT', 'IE', 'PT', 'FI', 'GR', 'LU', 'SK', 'SI', 'EE', 'LV', 'LT', 'MT', 'CY', 'HR'];
+  if (byReg[reg]) return byReg[reg];
+  if (euro.includes(reg)) return 'EUR';
+  if (s.startsWith('ko')) return 'KRW';
+  if (s.startsWith('ja')) return 'JPY';
+  if (s.startsWith('zh-hant')) return 'HKD';
+  if (s.startsWith('zh')) return 'TWD';
+  if (/^(de|fr|es|it|nl|pt|fi|el)\b/.test(s)) return 'EUR';
+  return 'USD';
+}
+
+// ===== 状態 =====
+const navList = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+const qs = new URLSearchParams(location.search);
+const S = {
+  lang: qs.get('lang') || localStorage.getItem('ppo_lang') || pickLang(navList),
+  cur: qs.get('cur') || localStorage.getItem('ppo_cur') || pickCur(navList),
+  data: null, cart: {}, sheet: null,
+  shopId: (qs.get('s') || (window.PPO_PATH_SHOP ? decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '') : '')).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32), shop: null, pv: qs.get('pv') === '1'
+};
+if (!T[S.lang]) S.lang = 'en';
+const t = () => T[S.lang];
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const unent = s => String(s || '').replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+// 「Black Bolt(DX)[SV11B]」→「Black Bolt (DX) [SV11B]」
+const tidy = s => unent(s).replace(/\s*\(\s*/g, ' (').replace(/\s*\)\s*/g, ') ').replace(/\s*\[/g, ' [').replace(/\s+/g, ' ').replace(/\) \[/g, ') [').trim();
+const yen = n => '¥' + Number(n).toLocaleString('en-US');
+function fx(jpy) {
+  if (S.cur === 'JPY' || !S.data) return '';
+  const r = S.data.rates && S.data.rates[S.cur];
+  if (!r) return '';
+  const v = jpy * r;
+  return SYM[S.cur] + (DEC0[S.cur] ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+}
+
+// セール中か（終わる時刻を過ぎたら、読み直しを待たずに通常の値段へ）
+const saleOn = () => !!(S.data && S.data.sale && Date.now() < S.data.sale.e);
+const isAsk = (i, v) => (i.ask || '').indexOf(v === 'n' ? 'n' : 'y') >= 0;
+const hasV = (i, v) => isAsk(i, v) || (v === 'n' ? i.no : i.y) > 0;
+// 今の値段：セールが終わっていたら通常の値段
+function pr(i, v) {
+  const p = v === 'n' ? i.no : i.y, r = v === 'n' ? i.rno : i.ry;
+  return r && !saleOn() ? r : p;
+}
+const was = (i, v) => { const r = v === 'n' ? i.rno : i.ry; return saleOn() && r > pr(i, v) ? r : 0; };
+function saleTime(e) {
+  const loc = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-TW' }[S.lang] || 'en-US';
+  try { return new Date(e).toLocaleString(loc, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (x) { return new Date(e).toLocaleString(); }
+}
+let saleTimer = 0;
+// 残り時間（本当の終わる時刻から数える。分は切り上げ）
+function saleLeft() { const ms = Math.max(0, S.data.sale.e - Date.now()), m = Math.ceil(ms / 60000); return t().left(Math.floor(m / 60), m % 60); }
+let leftTimer = null;
+function armSale() {
+  clearTimeout(saleTimer); clearInterval(leftTimer);
+  if (saleOn()) leftTimer = setInterval(() => { const el = document.querySelector('.sale .left'); if (el && saleOn()) el.textContent = saleLeft(); }, 10000);
+  if (!saleOn()) return;
+  const ms = S.data.sale.e - Date.now() + 300;
+  if (ms < 2147483000) saleTimer = setTimeout(() => { render(); if (S.sheet) renderSheet(); }, ms);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.data && S.data.sale && !saleOn() && document.querySelector('.sale')) { render(); if (S.sheet) renderSheet(); } });
+
+// ===== データ =====
+function norm(d) {
+  // 12/29 価格API版：ask（y／n＝その種類は値段をDMで）・ry／rno（セール中の通常の値段）・sale.e（セールの終わる時刻）
+  const askOf = x => String(x.ask || '').replace(/[^yn]/g, '');
+  const items = (d.items || []).filter(x => x && x.id && (Number(x.y) > 0 || askOf(x).indexOf('y') >= 0) && ['ポケモン', 'ワンピース', 'その他'].includes(x.ch))
+    .map(x => ({ id: String(x.id), n: tidy(x.n), ch: x.ch, y: Number(x.y) > 0 ? Number(x.y) : 0, no: Number(x.no) > 0 ? Number(x.no) : 0,
+      ry: Number(x.ry) > 0 ? Number(x.ry) : 0, rno: Number(x.rno) > 0 ? Number(x.rno) : 0, ask: askOf(x) }));
+  const ids = new Set(items.map(x => x.id));
+  const rates = Object.assign({}, d.rates || {});
+  Object.keys(rates).forEach(k => { if (!(Number(rates[k]) > 0)) delete rates[k]; });
+  const singles = (d.items || []).filter(x => x && x.id && Number(x.y) > 0 && x.ch === 'シングル').map(x => ({ id: String(x.id), n: tidy(x.n), y: Number(x.y) }));
+  const okAt = Number(d.ok) || 0;
+  const stale = d.stale === true || (okAt > 0 && Date.now() - okAt > 3 * 3600e3);
+  const sale = d.sale && Number(d.sale.e) > 0 ? { e: Number(d.sale.e) } : null;
+  return { at: d.at || '', stale, sale, items, singles, rates, rec: (d.rec || []).map(String).filter(id => ids.has(id)).slice(0, 3), wa: String(d.wa || '').replace(/[^\d]/g, ''), ig: String(d.ig || (window.PPO && PPO.ig) || '') };
+}
+async function load() {
+  const url = window.PPO && PPO.feed;
+  // 販売員の店（?s=店ID）：値段は全員同じ feed から。店の名前・見た目・宛先だけ別に読む
+  const shopP = S.shopId && !S.pv ? fetch(String(url).replace(/feed=1/, 'shop=' + encodeURIComponent(S.shopId)), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ ok: false })) : null;
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    if (!d || !d.items || !d.items.length) throw new Error('empty');
+    S.data = norm(d);
+  } catch (e) {
+    S.data = null; S.err = String(e && e.message || e);
+  }
+  // 販売員のサイト（PPO_PATH_SHOP）で店の名前がないとき：だれの店でもないので値段を出さない
+  if (window.PPO_PATH_SHOP && !S.shopId && !S.pv) { S.data = null; S.err = 'shop'; }
+  if (shopP) {
+    const sh = await shopP;
+    if (sh && sh.ok) applyShop(sh); else { S.data = null; S.err = sh && sh.stop ? 'stop' : 'shop'; S.stopped = !!(sh && sh.stop); }
+  }
+  if (S.shop && S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
+  if (S.pv && S.data && !Object.keys(S.cart).length) { S.data.items.slice(0, 2).forEach(i => { S.cart[key(i.id, 'y')] = 1; }); }
+  render();
+}
+// 店の名前・ロゴ・見た目をあてる（値はここで確かめる。色は brand.js が #rrggbb だけ通す）
+function applyShop(sh) {
+  const name = String(sh.name || '').slice(0, 40);
+  const logo = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(String(sh.logo || '')) ? sh.logo : '';
+  S.shop = { name, logo, ig: String(sh.ig || '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), wa: String(sh.wa || '').replace(/[^\d]/g, '').slice(0, 15) };
+  if (window.PPBrand) {
+    const th = PPBrand.normalize(sh.theme || {});
+    let st = document.getElementById('thcss');
+    if (!st) { st = document.createElement('style'); st.id = 'thcss'; document.head.appendChild(st); }
+    st.textContent = PPBrand.css(th);
+    const fu = PPBrand.fontUrl(th);
+    let fl = document.getElementById('thfont');
+    if (fu && (!fl || fl.href !== fu)) { if (!fl) { fl = document.createElement('link'); fl.id = 'thfont'; fl.rel = 'stylesheet'; document.head.appendChild(fl); } fl.href = fu; }
+  }
+  document.title = (name || 'Shop') + ' · Order list';
+  if (S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
+}
+// 作る画面の見本（?pv=1）：同じ場所の作る画面からだけ受け取る
+window.addEventListener('message', e => {
+  if (!S.pv || e.origin !== location.origin || !e.data || e.data.type !== 'ppo-pv') return;
+  applyShop(e.data.shop || {}); render();
+});
+
+// ===== カート =====
+const key = (id, v) => id + (v === 'n' ? 'n' : 'y');
+const q = k => S.cart[k] || 0;
+function setQ(k, n) {
+  n = Math.max(0, Math.min(999, Math.floor(Number(n) || 0)));
+  if (n) S.cart[k] = n; else delete S.cart[k];
+  saveCart();
+}
+function lines() {
+  const out = [];
+  if (!S.data) return out;
+  S.data.items.forEach(i => {
+    ['y', 'n'].forEach(v => {
+      const n = q(key(i.id, v));
+      if (!n) return;
+      if (!hasV(i, v)) return;
+      const ask = isAsk(i, v), p = ask ? 0 : pr(i, v);
+      if (!p && !ask) return;
+      out.push({ i, v, n, p, ask, two: hasV(i, 'n') });
+    });
+  });
+  // 12/30 シングル（ランダムの1枚あたりの値段＝バルク）も枚数を選べる
+  (S.data.singles || []).forEach(i => { const n = q(key(i.id, 'y')); if (n && i.y) out.push({ i, v: 'y', n, p: i.y, ask: false, two: false, sgl: true }); });
+  return out;
+}
+function totals() { let b = 0, c = 0, s = 0, a = false; lines().forEach(l => { if (l.sgl) c += l.n; else b += l.n; s += l.n * l.p; if (l.ask) a = true; }); return { b, c, n: b + c, s, a }; }
+// 「3箱 + 10枚」
+const cntText = (L, b, c) => (b || !c ? `${b} ${L.box}` : '') + (c ? `${b ? ' + ' : ''}${c} ${L.card}` : '');
+const vlabel = (l, lang) => l.two ? ' / ' + (l.v === 'n' ? T[lang].no : T[lang].yes) : '';
+
+// 選んだ数はこの端末の中だけに残す（DMから戻っても・閉じても）。コピーした翌日からは空にする
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const mmdd = () => { const d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); };
+// 店ごとに分けて残す（今のPokeParcelのページは今まで通りの名前）
+const sk = n => S.pv ? n + '_pv' : S.shopId ? n + '_' + S.shopId : n;
+function saveCart() { try { localStorage.setItem(sk('ppo_cart'), JSON.stringify({ c: S.cart, cp: S.copiedDay || '' })); } catch (e) {} }
+function loadCart() {
+  S.cart = {}; S.copiedDay = '';
+  try {
+    const o = JSON.parse(localStorage.getItem(sk('ppo_cart')) || 'null');
+    if (o && o.c) { if (o.cp && o.cp !== today()) { S.cart = {}; } else { S.cart = o.c; S.copiedDay = o.cp || ''; } }
+  } catch (e) {}
+  saveCart();
+}
+function lastPick() { try { const o = JSON.parse(localStorage.getItem(sk('ppo_last')) || 'null'); return o && o.c && Object.keys(o.c).length ? o : null; } catch (e) { return null; } }
+function rememberPick() {
+  S.copiedDay = today(); saveCart();
+  try { localStorage.setItem(sk('ppo_last'), JSON.stringify({ c: Object.assign({}, S.cart), d: mmdd(), b: totals().n })); } catch (e) {}
+}
+// 前に選んだ商品をもう一度：今の値段で入れる。今ない商品は外して知らせる
+function addLast() {
+  const o = lastPick(); if (!o || !S.data) return;
+  const byId = {}; S.data.items.concat(S.data.singles || []).forEach(i => byId[i.id] = i);
+  let miss = 0;
+  Object.keys(o.c).forEach(k => { const i = byId[k.slice(0, -1)], v = k.slice(-1); if (i && hasV(i, v)) setQ(k, o.c[k]); else miss++; });
+  render();
+  if (miss) toast(t().miss(miss));
+}
+// 全部消す（まちがえても「元に戻す」で戻せる）
+function clearAll() {
+  const prev = Object.assign({}, S.cart);
+  S.cart = {}; S.copiedDay = ''; saveCart(); closeSheet(); render();
+  toast(t().cleared, () => { S.cart = prev; saveCart(); render(); }, 6000);
+}
+const cartIsCopied = () => { const o = lastPick(); return !!(S.copiedDay && o && JSON.stringify(o.c) === JSON.stringify(S.cart)); };
+
+// ===== 注文文 =====
+// 有吉さんの決め（12/28）：商品と数だけ・いつも英語（あいさつ・値段・時刻・目印なし）
+function orderText() {
+  // 12/28 数を先頭（スマホで折り返しても数が左にそろう）・シュリンクありは書かず、なしだけ No shrink・商品ごとに1行空ける
+  return lines().map(l => `${l.n} × ${l.i.n}${l.sgl ? ' (single card)' : ''}${l.two && l.v === 'n' ? ' / No shrink' : ''}`).join('\n\n');
+}
+
+// ===== 画面 =====
+function stepper(k) { return `<span class="sw" data-sw="${k}">${stepIn(k)}</span>`; }
+function stepIn(k) {
+  const n = q(k);
+  if (!n) return `<button class="b p add" data-k="${k}" data-d="1" aria-label="+">＋</button>`;
+  return `<div class="st"><button class="b" data-k="${k}" data-d="-1" aria-label="-">−</button>` +
+    `<input class="q${n ? ' n' : ''}" data-k="${k}" type="text" inputmode="numeric" pattern="[0-9]*" value="${n}" aria-label="qty">` +
+    `<button class="b p" data-k="${k}" data-d="1" aria-label="+">＋</button></div>`;
+}
+function optsRec(i) {
+  const L = t(), two = hasV(i, 'n');
+  const one = v => { const p = pr(i, v), w = was(i, v);
+    const price = isAsk(i, v) ? `<span class="ptag ask">${esc(L.ask)}</span>` : `<span class="ptag yen${w ? ' on' : ''}"><span>${w ? `<s class="was">${yen(w)}</s><b class="sp">${yen(p)}</b>` : yen(p)}</span></span>${fx(p) ? `<span class="fx yen">≈ ${fx(p)}</span>` : ''}`;
+    return `<div class="opt"><div>${two ? `<span class="lab">${v === 'n' ? L.no : L.yes}</span>` : ''}${price}</div>${stepper(key(i.id, v))}</div>`; };
+  return one('y') + (two ? one('n') : '');
+}
+function optsGrid(i) {
+  const L = t(), two = hasV(i, 'n');
+  const one = v => { const p = pr(i, v), w = was(i, v);
+    const price = isAsk(i, v) ? `<span class="pr ask">${esc(L.ask)}</span>` : `<span class="pr yen">${w ? `<s class="was">${yen(w)}</s><b class="sp">${yen(p)}</b>` : yen(p)}</span>${fx(p) ? `<span class="fx yen">≈ ${fx(p)}</span>` : ''}`;
+    return `<div class="opt"><div>${two ? `<span class="lab">${v === 'n' ? L.no : L.yes}</span>` : ''}${price}</div>${stepper(key(i.id, v))}</div>`; };
+  return one('y') + (two ? one('n') : '');
+}
+function imgErr(el) {
+  if (!el.dataset.retry) { el.dataset.retry = '1'; setTimeout(() => { el.src = el.src.split('&r=')[0] + '&r=' + Date.now(); }, 1200); return; }
+  el.onerror = null; el.src = 'icon.svg'; el.style.objectFit = 'contain'; el.style.background = '#14120d';
+}
+const img = id => (window.PPO && PPO.img ? PPO.img : 'https://www.silenthillksk.fun/silenthill_product_image.php?item_id=') + encodeURIComponent(id);
+
+function renderTools() {
+  document.getElementById('langs').innerHTML = LANGS.map(([k, n]) => `<button data-lang="${k}" class="${S.lang === k ? 'on' : ''}">${n}</button>`).join('');
+  const sel = document.getElementById('cur');
+  const have = c => c === 'JPY' || (S.data && S.data.rates[c]);
+  sel.innerHTML = CURS.filter(c => !S.data || have(c)).map(c => `<option value="${c}"${S.cur === c ? ' selected' : ''}>${c}</option>`).join('');
+  if (S.data && !have(S.cur)) { S.cur = 'USD' in S.data.rates ? 'USD' : 'JPY'; sel.value = S.cur; }
+}
+function render() {
+  const L = t();
+  document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : S.lang;
+  document.body.classList.toggle('empty', !totals().n);
+  renderTools();
+  const brand = S.shop ? (S.shop.logo ? `<img src="${esc(S.shop.logo)}" alt="">` : '') + `<div><b>${esc(S.shop.name)}</b>` : `<img src="logo.png" alt=""><div><b>PokeParcel JP</b>`;
+  document.body.classList.toggle('stale', !!(S.data && S.data.stale));
+  let h = `<div class="top">${brand}<span>${esc(L.sub)}</span></div><h1>${esc(L.h1)}<small>${S.data && S.data.at ? esc(L.asof + ' ' + S.data.at + (S.lang === 'en' ? ' JST' : '')) : ''}</small></h1></div>`;
+  h += `<div class="steps"><div><i>1</i>${esc(L.s1)}</div><div><i>2</i>${esc(L.s2)}</div><div><i>3</i>${esc(L.s3)}</div></div>`;
+  const lp = lastPick();
+  if (S.data && lp && !totals().n) h += `<button class="again" data-again>${esc(L.again(lp.d, lp.b))}</button>`;
+  if (S.data && S.data.stale) h += `<div class="stl">⚠ ${esc(L.stale)}<b>${esc(L.staleSub)}</b></div>`;
+  else if (saleOn()) h += `<div class="sale">${esc(L.saleTill(saleTime(S.data.sale.e)))}<b class="left">${esc(saleLeft())}</b></div>`;
+  armSale();
+  if (!S.data) {
+    h += `<div class="msg">${esc(S.stopped ? L.stop : S.err ? L.fail : L.load)}</div>`;
+  } else {
+    const byId = {}; S.data.items.forEach(i => byId[i.id] = i);
+    // セール中だけ、いちばん上に「FLASH SALE」の枠（同じ商品は元の枠にも残す。数はどちらで変えても同じ）
+    const fsl = saleOn() ? S.data.items.filter(i => i.ry || i.rno) : [];
+    if (fsl.length) {
+      h += `<section data-sec="sale"><h2 class="fsh"><span class="tag fs"><span>${esc(L.fs)}</span></span> ${esc(L.fsH)}</h2><div class="grid">`;
+      fsl.forEach(i => { const has = q(key(i.id, 'y')) || q(key(i.id, 'n')); h += `<div class="c fsc${has ? ' has' : ''}" data-id="${esc(i.id)}" data-q="${esc(i.n.toLowerCase())}"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div>${optsGrid(i)}</div>`; });
+      h += `</div></section>`;
+    }
+    const rec = S.data.rec.map(id => byId[id]).filter(Boolean);
+    if (rec.length) {
+      h += `<section data-sec="rec"><h2><span class="tag"><span>${esc(L.rec)}</span></span> ${esc(L.recH)}</h2><div class="recs">`;
+      rec.forEach(i => { h += `<div class="rc" data-q="${esc(i.n.toLowerCase())}"><span class="tag rib"><span>${esc(L.rec)}</span></span><div class="hd"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div></div>${optsRec(i)}</div>`; });
+      h += `</div></section>`;
+    }
+    [['ポケモン', L.poke], ['ワンピース', L.op], ['その他', L.etc]].forEach(([ch, name]) => {
+      const list = S.data.items.filter(i => i.ch === ch);
+      if (!list.length) return;
+      h += `<section data-sec="${ch}"><h2>${esc(name)}</h2><div class="grid">`;
+      list.forEach(i => { const has = q(key(i.id, 'y')) || q(key(i.id, 'n')), on = saleOn() && (i.ry || i.rno); h += `<div class="c${has ? ' has' : ''}${on ? ' fsc' : ''}" data-id="${esc(i.id)}" data-q="${esc(i.n.toLowerCase())}"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div>${optsGrid(i)}</div>`; });
+      h += `</div></section>`;
+    });
+    if (S.data.singles.length) {
+      h += `<section data-sec="sgl"><h2>${esc(L.sglH)}</h2><div class="sgn">${esc(L.single)}</div>`;
+      S.data.singles.forEach(i => { h += `<div class="sg" data-q="${esc(i.n.toLowerCase())}"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div><div class="pr yen">${yen(i.y)} <small>/ ${esc(L.per)}${fx(i.y) ? ' · ≈ ' + fx(i.y) : ''}</small></div>${stepper(key(i.id, 'y'))}</div>`; });
+      h += `</section>`;
+    }
+    h += `<div class="msg" id="none" style="display:none">${esc(L.none)}</div>`;
+    h += `<div class="note">${esc(L.n1)}<br>${esc(L.n2)}</div>`;
+  }
+  document.getElementById('root').innerHTML = h;
+  renderNav(); applyFind();
+  renderBar();
+}
+function renderNav() {
+  const L = t(), nav = document.getElementById('nav');
+  if (!S.data) { nav.innerHTML = ''; return; }
+  const secs = [['sale', '🔥 ' + L.fs], ['rec', L.rec], ['ポケモン', L.poke], ['ワンピース', L.op], ['その他', L.etc], ['sgl', L.sgl]].filter(([k]) => document.querySelector(`section[data-sec="${k}"]`));
+  nav.innerHTML = secs.map(([k, n]) => `<button data-nav="${k}">${esc(n)}</button>`).join('');
+  document.getElementById('q').placeholder = '🔍 ' + L.find;
+}
+// 検索：画面を作り直さず、合わない商品を隠すだけ（キーボードを閉じない）
+function applyFind() {
+  const v = (document.getElementById('q').value || '').trim().toLowerCase();
+  document.getElementById('srch').classList.toggle('has', !!v);
+  let hit = 0;
+  document.querySelectorAll('section[data-sec]').forEach(sec => {
+    let n = 0;
+    sec.querySelectorAll('[data-q]').forEach(el => { const ok = !v || el.dataset.q.includes(v); el.style.display = ok ? '' : 'none'; if (ok) n++; });
+    sec.style.display = n ? '' : 'none'; hit += n;
+  });
+  const none = document.getElementById('none'); if (none) none.style.display = v && !hit ? '' : 'none';
+}
+function renderBar() {
+  const L = t(), { b, c, s } = totals(), f = fx(s);
+  document.getElementById('bar').innerHTML =
+    `<div class="t" data-list role="button"><span>${esc(cntText(L, b, c))} · ${esc(L.items)}<small>${esc(L.barNote)}</small><span class="lk">▲ ${esc(L.list)}</span>${cartIsCopied() ? `<br><button class="fr" data-fresh>${esc(L.fresh)}</button>` : ''}</span><span class="r"><b class="yen">${yen(s)}</b>${f ? `<small class="yen">≈ ${f}</small>` : ''}</span></div>` +
+    `<div class="bt"><button class="red" data-go="dm"${b ? '' : ' disabled'}>${esc(L.dm)}</button><button class="wa" data-go="wa"${b && S.data && S.data.wa ? '' : ' disabled'}>${esc(L.wa)}</button></div>`;
+}
+// 数を変えたとき：画面全体を作り直さず、その欄と下の帯だけ直す（入力中のキーボードを閉じない）
+function refreshKey(k) {
+  document.querySelectorAll(`.sw[data-sw="${k}"]`).forEach(sw => {
+    const open = !!sw.querySelector('input.q');
+    if (q(k) && !open) sw.innerHTML = stepIn(k);
+    const typing = document.activeElement && document.activeElement.matches('input.q') && sw.contains(document.activeElement);
+    if (!q(k) && open && !typing) sw.innerHTML = stepIn(k);
+  });
+  document.body.classList.toggle('empty', !totals().n);
+  document.querySelectorAll(`input.q[data-k="${k}"]`).forEach(el => { if (document.activeElement !== el) el.value = q(k); el.classList.toggle('n', !!q(k)); });
+  const id = k.slice(0, -1);
+  document.querySelectorAll(`.c[data-id="${id}"]`).forEach(el => el.classList.toggle('has', !!(q(id + 'y') || q(id + 'n'))));
+  renderBar();
+  refreshSheet(k);
+}
+
+// ===== 確認の画面 =====
+// 選んだ商品の一覧＝送る前の確認（1枚）。ここで数を変えたり消したりできる
+function openSheet(kind) {
+  if (!totals().n) return;
+  S.sheet = kind;
+  renderSheet();
+  document.getElementById('sheet').classList.add('on');
+}
+function renderSheet() {
+  const L = t(), { b, c, s } = totals(), f = fx(s), kind = S.sheet;
+  if (!b && !c) { closeSheet(); return; }
+  const rows = lines().map(l => { const k = key(l.i.id, l.v);
+    return `<div class="ln" data-ln="${k}"><div class="nm2">${esc(l.i.n + vlabel(l, S.lang))}<small class="yen" data-lp="${k}">${l.ask ? esc(L.ask) : yen(l.p * l.n)}</small></div>${stepper(k)}<button class="rm" data-rm="${k}" aria-label="${esc(L.rm)}">✕</button></div>`; }).join('');
+  const wa = S.data && S.data.wa;
+  const btn = kind === 'wa' ? `<button class="go wa" data-ok="wa">${esc(L.goWa)}</button>`
+    : kind === 'dm' ? `<button class="go red" data-ok="dm">${esc(L.goDm)}</button>`
+    : `<div class="two"><button class="go red" data-ok="dm">${esc(L.dm)}</button>${wa ? `<button class="go wa" data-ok="wa">${esc(L.wa)}</button>` : ''}</div>`;
+  document.getElementById('sheetIn').innerHTML =
+    `<h3>${esc(L.chk)}</h3><div id="shRows">${rows}</div><div class="sum"><span id="shB">${esc(L.total)} · ${esc(cntText(L, b, c))}</span><b class="yen" id="shS">${yen(s)}</b></div><div class="fxl yen" id="shF">${f ? '≈ ' + f : ''}</div>${totals().a ? `<div class="fxl" id="shA">${esc(L.askSum)}</div>` : ''}` +
+    `<button class="clr" data-clear>🗑 ${esc(L.clear)}</button>` +
+    `<ul><li>${esc(L.n1)}</li><li>${esc(L.n2)}</li><li>${esc(L.n3)}</li></ul>` + btn +
+    `<button class="x" data-close>${esc(L.back)}</button>` +
+    `<textarea id="fallback" readonly style="display:none;width:100%;height:160px;margin-top:10px;background:#0d0c09;color:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px"></textarea>`;
+}
+// 一覧を開いたまま数を変えたとき：入力中は欄を作り直さず、金額だけ直す
+function refreshSheet(k) {
+  if (!S.sheet) return;
+  const typing = document.activeElement && document.activeElement.matches('#sheetIn input.q');
+  const row = document.querySelector(`#sheetIn [data-ln="${k}"]`);
+  if (!typing && (!q(k) || !row)) { renderSheet(); return; }
+  const L = t(), { b, c, s } = totals(), f = fx(s);
+  const l = lines().find(x => key(x.i.id, x.v) === k);
+  const lp = document.querySelector(`#sheetIn [data-lp="${k}"]`); if (lp) lp.textContent = l ? (l.ask ? L.ask : yen(l.p * l.n)) : yen(0);
+  const e1 = document.getElementById('shB'); if (e1) e1.textContent = `${L.total} · ${cntText(L, b, c)}`;
+  const e2 = document.getElementById('shS'); if (e2) e2.textContent = yen(s);
+  const e3 = document.getElementById('shF'); if (e3) e3.textContent = f ? '≈ ' + f : '';
+}
+function closeSheet() { document.getElementById('sheet').classList.remove('on'); S.sheet = null; }
+async function copyText(s) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(s); return true; } } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, s.length);
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+function toast(s, undo, ms) {
+  const el = document.getElementById('toast');
+  el.innerHTML = esc(s) + (undo ? `<button data-undo>${esc(t().undo)}</button>` : '');
+  toast.undo = undo || null; el.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; toast.undo = null; }, ms || 3200);
+}
+async function go(kind) {
+  const L = t(), text = orderText();
+  if (S.pv) { toast(L.pv); return; }
+  if (kind === 'wa') {
+    const num = S.data && S.data.wa;
+    if (!num) return;
+    rememberPick();
+    location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+    return;
+  }
+  const ok = await copyText(text);
+  if (!ok) { const fb = document.getElementById('fallback'); fb.value = text; fb.style.display = 'block'; fb.focus(); fb.select(); toast(L.copyFail); return; }
+  rememberPick(); renderBar();
+  toast(L.copied);
+  const ig = igFor();
+  setTimeout(() => { closeSheet(); if (ig) location.href = 'https://ig.me/m/' + encodeURIComponent(ig); }, 900);
+}
+
+// DMの宛先：プロフィールのリンクの最後の印で分ける（?a=hktw → 香港・台湾のアカウント）。言語を変えても変えない
+const IG_BY_MARK = { hktw: 'pokeparcel.hktw' };
+function acctMark() {
+  try {
+    const m = (new URLSearchParams(location.search).get('a') || '').toLowerCase();
+    if (m && IG_BY_MARK[m]) { sessionStorage.setItem('ppo_acct', m); return m; }
+    return sessionStorage.getItem('ppo_acct') || '';
+  } catch (e) { return ''; }
+}
+function igFor() { if (S.shopId) return (S.shop && S.shop.ig) || ''; const m = acctMark(); return (m && IG_BY_MARK[m]) || (S.data && S.data.ig) || ''; }
+
+// ===== 操作 =====
+document.addEventListener('click', e => {
+  const el = e.target.closest('button,[data-close],[data-list]');
+  if (el && el.hasAttribute('data-undo')) { const u = toast.undo; document.getElementById('toast').style.display = 'none'; toast.undo = null; if (u) u(); return; }
+  if (el && el.hasAttribute('data-fresh')) { e.stopPropagation(); clearAll(); return; }
+  if (!el) return;
+  if (el.dataset.lang) { S.lang = el.dataset.lang; localStorage.setItem('ppo_lang', S.lang); render(); return; }
+  if (el.dataset.k && el.dataset.d) { const k = el.dataset.k; setQ(k, q(k) + Number(el.dataset.d)); refreshKey(k); return; }
+  if (el.dataset.go) { openSheet(el.dataset.go); return; }
+  if (el.hasAttribute('data-list')) { openSheet('list'); return; }
+  if (el.hasAttribute('data-clear')) { clearAll(); return; }
+  if (el.hasAttribute('data-again')) { addLast(); return; }
+  if (el.dataset.nav) { const sec = document.querySelector(`section[data-sec="${el.dataset.nav}"]`); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b === el)); return; }
+  if (el.id === 'qx') { document.getElementById('q').value = ''; applyFind(); return; }
+  if (el.dataset.rm) { const k = el.dataset.rm; setQ(k, 0); refreshKey(k); return; }
+  if (el.dataset.ok) { go(el.dataset.ok); return; }
+  if (el.hasAttribute('data-close')) { closeSheet(); return; }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.matches || !el.matches('input.q')) return;
+  el.value = el.value.replace(/\D/g, '').slice(0, 3);
+  setQ(el.dataset.k, el.value); refreshKey(el.dataset.k);
+});
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input.q')) setTimeout(() => e.target.select(), 0); });
+document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input.q')) { const k = e.target.dataset.k; e.target.value = q(k); setTimeout(() => refreshKey(k), 0); } });
+document.getElementById('q').addEventListener('input', applyFind);
+document.getElementById('cur').addEventListener('change', e => { S.cur = e.target.value; localStorage.setItem('ppo_cur', S.cur); render(); });
+loadCart();
+render();
+load();
+// テスト用に外から見えるようにする
+window.PPO_TEST = { S, T, applyShop, sk, pickLang, pickCur, tidy, norm, orderText, lines, totals, setQ, fx, render, igFor, addLast, clearAll, loadCart };
+</script>
+</body>
+</html>
