@@ -119,7 +119,7 @@ h2{margin:22px 16px 10px;display:flex;align-items:center;gap:8px;font-size:18px;
 .bar .bt{display:flex;gap:8px}
 .bar button{height:50px;border:0;border-radius:12px;font-weight:900;font-size:16px}
 .red{flex:1;background:var(--red);color:#fff}.wa{flex:1;background:var(--wa);color:#fff}
-.bar button:disabled{opacity:.35}
+.bar button:disabled,.bar button[aria-disabled]{opacity:.35}
 body.empty .bar{display:none}
 body.empty{padding-bottom:30px}
 .sw{display:inline-flex;flex:none}
@@ -216,7 +216,7 @@ const T = {
     n1: '가격은 참고용이며, 견적 시점에 바뀔 수 있어요.', n2: '결제는 엔화 기준이에요. 다른 통화는 참고용이에요.', n3: '배송비와 PayPal 수수료(5%)는 별도예요. Wise·MOIN은 수수료 없음.',
     goDm: 'OK, 복사하고 DM 열기', goWa: 'OK, WhatsApp으로 보내기', back: '돌아가기', list: '선택 목록 보기', rm: '삭제',
     copied: '복사했어요! DM에 붙여넣고 보내주세요.', copyFail: '복사가 안 됐어요. 아래 내용을 길게 눌러 복사해 주세요.',
-    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1장', find: '상품 검색', none: '찾는 상품이 없어요. DM으로 물어봐 주세요.', again: (d, b) => `이전에 고른 상품 다시 넣기 (${d} · ${b}박스)`, miss: n => `지금 없는 상품 ${n}개는 뺐어요.`, clear: '전부 지우기', undo: '되돌리기', cleared: '전부 지웠어요.', fresh: '↺ 새로 고르기',
+    pick: '먼저 ＋로 상품을 골라 주세요.', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1장', find: '상품 검색', none: '찾는 상품이 없어요. DM으로 물어봐 주세요.', again: (d, b) => `이전에 고른 상품 다시 넣기 (${d} · ${b}박스)`, miss: n => `지금 없는 상품 ${n}개는 뺐어요.`, clear: '전부 지우기', undo: '되돌리기', cleared: '전부 지웠어요.', fresh: '↺ 새로 고르기',
     single: '랜덤 1장당 가격이에요. 장수를 골라 주세요.', card: '장', load: '가격을 불러오는 중…', fail: '가격을 불러오지 못했어요. DM으로 물어봐 주세요.', stale: '가격이 최신인지 확인되지 않았어요. 가격은 DM으로 확인해 주세요.', staleSub: '상품과 수량을 골라 DM으로 보내 주시면, 최신 가격으로 안내해 드려요.', stop: '이 페이지는 지금 사용할 수 없어요.', pv: '미리보기입니다', ask: '가격 DM 문의', askSum: '+ DM 문의 상품은 별도', saleTill: t => `🔥 FLASH SALE · ${t}까지`, left: (h, m) => (h ? `${h}시간 ` : '') + `${m}분 남음`,
     hi: '안녕하세요! 주문하고 싶어요 🙏', tline: (b, y) => `합계 ${b}박스 / ${y} (상품가만 · 배송비·PayPal 수수료 별도)`,
     fxline: v => `≈ ${v} (결제는 엔화 기준 · 참고용)`, pline: t => `가격 기준 ${t} · 견적 시 바뀔 수 있어요`
@@ -231,7 +231,7 @@ const T = {
     n1: 'Prices are a guide and may change at the time of your quote.', n2: 'Charged in JPY. Other currencies are estimates.', n3: 'Shipping and PayPal fee (5%) are extra. Wise has no fee.',
     goDm: 'OK, copy & open DM', goWa: 'OK, send on WhatsApp', back: 'Back', list: 'View my list', rm: 'Remove',
     copied: 'Copied! Paste it in our DM and send.', copyFail: 'Could not copy. Long-press the text below to copy it.',
-    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: 'each', find: 'Search', none: 'No match. Please ask us in DM.', again: (d, b) => `Add my previous picks again (${d} · ${b} boxes)`, miss: n => `${n} item(s) are not available now and were left out.`, clear: 'Clear all', undo: 'Undo', cleared: 'Cleared.', fresh: '↺ Start a new list',
+    pick: 'Tap ＋ to choose items first.', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: 'each', find: 'Search', none: 'No match. Please ask us in DM.', again: (d, b) => `Add my previous picks again (${d} · ${b} boxes)`, miss: n => `${n} item(s) are not available now and were left out.`, clear: 'Clear all', undo: 'Undo', cleared: 'Cleared.', fresh: '↺ Start a new list',
     single: 'Price per card (random). Choose how many cards.', card: 'cards', load: 'Loading prices…', fail: 'Could not load prices. Please ask us in DM.', stale: 'Prices may not be up to date. Please confirm the price by DM.', staleSub: 'Pick items and quantities and send them by DM. We will reply with the current price.', stop: 'This page is not available right now.', pv: 'This is a preview', ask: 'Ask in DM', askSum: '+ Ask-in-DM items not included', saleTill: t => `🔥 FLASH SALE · until ${t}`, left: (h, m) => 'Ends in ' + (h ? `${h}h ` : '') + `${m} min`,
     hi: 'Hi! I would like to order 🙏', tline: (b, y) => `Total ${b} boxes / ${y} (items only · shipping & PayPal fee extra)`,
     fxline: v => `≈ ${v} (charged in JPY · estimate)`, pline: t => `Prices as of ${t} JST · may change at quote`
@@ -246,7 +246,7 @@ const T = {
     n1: '価格は目安です。お見積もりの時点で変わることがあります。', n2: 'お支払いは円で計算します。ほかの通貨は目安です。', n3: '送料とPayPal手数料(5%)は別です。Wise・MOINは手数料なし。',
     goDm: 'OK、コピーしてDMを開く', goWa: 'OK、WhatsAppで送る', back: '戻る', list: '選んだ商品を見る', rm: '削除',
     copied: 'コピーしました！DMに貼って送ってください。', copyFail: 'コピーできませんでした。下の文を長押ししてコピーしてください。',
-    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1枚', find: '商品を探す', none: '見つかりません。DMでお問い合わせください。', again: (d, b) => `前に選んだ商品をもう一度入れる（${d}・${b}箱）`, miss: n => `今はない商品${n}つを外しました。`, clear: '全部消す', undo: '元に戻す', cleared: '全部消しました。', fresh: '↺ 新しく選び直す',
+    pick: 'まず＋で商品を選んでください。', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1枚', find: '商品を探す', none: '見つかりません。DMでお問い合わせください。', again: (d, b) => `前に選んだ商品をもう一度入れる（${d}・${b}箱）`, miss: n => `今はない商品${n}つを外しました。`, clear: '全部消す', undo: '元に戻す', cleared: '全部消しました。', fresh: '↺ 新しく選び直す',
     single: 'ランダムの1枚あたりの値段です。枚数を選んでください。', card: '枚', load: '価格を読み込み中…', fail: '価格を読み込めませんでした。DMでお問い合わせください。', stale: '値段が最新か確かめられていません。値段はDMで確認してください。', staleSub: '商品と数を選んでDMで送ってください。今の値段でお返事します。', stop: 'このページは今使えません。', pv: 'これは見本です', ask: '価格はDMで', askSum: '＋DMで聞く商品は別', saleTill: t => `🔥 セール中・${t}まで`, left: (h, m) => 'あと' + (h ? `${h}時間` : '') + `${m}分`,
     hi: 'こんにちは！注文したいです🙏', tline: (b, y) => `合計 ${b}箱 / ${y}（商品代のみ・送料とPayPal手数料は別）`,
     fxline: v => `≈ ${v}（お支払いは円で計算・目安）`, pline: t => `価格の時刻 ${t}・お見積もりで変わることがあります`
@@ -261,7 +261,7 @@ const T = {
     n1: '價格僅供參考，報價時可能會有變動。', n2: '以日圓計價付款，其他幣別僅供參考。', n3: '運費與 PayPal 手續費 (5%) 另計。Wise 無手續費。',
     goDm: 'OK，複製並開啟私訊', goWa: 'OK，用 WhatsApp 傳送', back: '返回', list: '查看已選商品', rm: '刪除',
     copied: '已複製！請貼到私訊後傳送。', copyFail: '無法複製，請長按下方文字複製。',
-    sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '每張', find: '搜尋商品', none: '找不到商品，請私訊詢問。', again: (d, b) => `再次加入上次選的商品（${d}・${b} 盒）`, miss: n => `有 ${n} 項商品目前沒有，已移除。`, clear: '全部清除', undo: '復原', cleared: '已全部清除。', fresh: '↺ 重新選擇',
+    pick: '請先按＋選擇商品。', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '每張', find: '搜尋商品', none: '找不到商品，請私訊詢問。', again: (d, b) => `再次加入上次選的商品（${d}・${b} 盒）`, miss: n => `有 ${n} 項商品目前沒有，已移除。`, clear: '全部清除', undo: '復原', cleared: '已全部清除。', fresh: '↺ 重新選擇',
     single: '隨機單張價格，請選擇張數。', card: '張', load: '價格讀取中…', fail: '無法讀取價格，請私訊詢問。', stale: '價格可能不是最新的，請透過私訊確認價格。', staleSub: '請選好商品與數量後私訊給我們，我們會以最新價格回覆。', stop: '此頁面目前無法使用。', pv: '這是預覽', ask: '價格請私訊', askSum: '+ 私訊詢價商品另計', saleTill: t => `🔥 限時特價 · 至 ${t}`, left: (h, m) => '剩 ' + (h ? `${h} 小時 ` : '') + `${m} 分鐘`,
     hi: '您好！我想訂購 🙏', tline: (b, y) => `合計 ${b} 盒 / ${y}（僅商品價 · 運費與 PayPal 手續費另計）`,
     fxline: v => `≈ ${v}（以日圓計價 · 僅供參考）`, pline: t => `價格時間 ${t} · 報價時可能變動`
@@ -600,10 +600,10 @@ function applyFind() {
   const none = document.getElementById('none'); if (none) none.style.display = v && !hit ? '' : 'none';
 }
 function renderBar() {
-  const L = t(), { b, c, s } = totals(), f = fx(s);
+  const L = t(), { b, c, n, s } = totals(), f = fx(s);
   document.getElementById('bar').innerHTML =
     `<div class="t" data-list role="button"><span>${esc(cntText(L, b, c))} · ${esc(L.items)}<small>${esc(L.barNote)}</small><span class="lk">▲ ${esc(L.list)}</span>${cartIsCopied() ? `<br><button class="fr" data-fresh>${esc(L.fresh)}</button>` : ''}</span><span class="r"><b class="yen">${yen(s)}</b>${f ? `<small class="yen">≈ ${f}</small>` : ''}</span></div>` +
-    `<div class="bt"><button class="red" data-go="dm"${b ? '' : ' disabled'}>${esc(L.dm)}</button><button class="wa" data-go="wa"${b && S.data && S.data.wa ? '' : ' disabled'}>${esc(L.wa)}</button></div>`;
+    `<div class="bt"><button class="red" data-go="dm"${n ? '' : ' aria-disabled="true"'}>${esc(L.dm)}</button><button class="wa" data-go="wa"${n && S.data && S.data.wa ? '' : ' aria-disabled="true"'}${S.data && S.data.wa ? '' : ' disabled'}>${esc(L.wa)}</button></div>`;
 }
 // 数を変えたとき：画面全体を作り直さず、その欄と下の帯だけ直す（入力中のキーボードを閉じない）
 function refreshKey(k) {
@@ -711,7 +711,7 @@ document.addEventListener('click', e => {
   if (!el) return;
   if (el.dataset.lang) { S.lang = el.dataset.lang; localStorage.setItem('ppo_lang', S.lang); render(); return; }
   if (el.dataset.k && el.dataset.d) { const k = el.dataset.k; setQ(k, q(k) + Number(el.dataset.d)); refreshKey(k); return; }
-  if (el.dataset.go) { openSheet(el.dataset.go); return; }
+  if (el.dataset.go) { if (!totals().n) { toast(t().pick); return; } openSheet(el.dataset.go); return; }
   if (el.hasAttribute('data-list')) { openSheet('list'); return; }
   if (el.hasAttribute('data-clear')) { clearAll(); return; }
   if (el.hasAttribute('data-again')) { addLast(); return; }
