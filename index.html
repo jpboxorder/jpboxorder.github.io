@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0907">
-<title>PokeParcel JP · Order list</title>
+<title>Order list</title>
 <link rel="icon" href="icon.svg">
 <script>
 // 前の場所（daidai3132.github.io/pokeparcel-order/）で開かれたら、新しい場所へ移る（12/30〜）
@@ -555,7 +555,10 @@ function render() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : S.lang;
   document.body.classList.toggle('empty', !totals().n);
   renderTools();
-  const brand = S.shop ? (S.shop.logo ? `<img src="${esc(S.shop.logo)}" alt="">` : '') + `<div><b>${esc(S.shop.name)}</b>` : `<img src="logo.png" alt=""><div><b>PokeParcel JP</b>`;
+  // 販売員の店（と作る画面の見本）は、店の名前を読むまで有吉さんの名前・ロゴを出さない（12/30）
+  const brand = S.shop ? (S.shop.logo ? `<img src="${esc(S.shop.logo)}" alt="">` : '') + `<div><b>${esc(S.shop.name)}</b>`
+    : (S.shopId || S.pv) ? `<div><b>&nbsp;</b>` : `<img src="logo.png" alt=""><div><b>PokeParcel JP</b>`;
+  if (!S.shop && !S.shopId && !S.pv) document.title = 'PokeParcel JP · Order list';
   document.body.classList.toggle('stale', !!(S.data && S.data.stale));
   let h = `<div class="top">${brand}<span>${esc(L.sub)}</span></div><h1>${esc(L.h1)}<small>${S.data && S.data.at ? esc(L.asof + ' ' + S.data.at + (S.lang === 'en' ? ' JST' : '')) : ''}</small></h1></div>`;
   h += `<div class="steps"><div><i>1</i>${esc(L.s1)}</div><div><i>2</i>${esc(L.s2)}</div><div><i>3</i>${esc(L.s3)}</div></div>`;
