@@ -36,6 +36,8 @@ var PPO_HKTW = 'pokeparcel-hktw-shop';
 <script src="brand.js"></script>
 <style>
 :root{--bg:#0a0907;--card:#14120d;--line:#5a4a20;--gold:#f2c14e;--sub:#cfc8b8;--txt:#fff;--red:#d7261e;--wa:#25D366}
+/* 販売員の店を初めて開いて、店の色を読むまでの間：有吉さんの金色を出さず灰色にする */
+html.wait{--card:#161616;--line:#3a3a3a;--gold:#9a9a9a;--sub:#aaa}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt)}
 body{font-family:'Noto Sans KR','Noto Sans TC',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:150px}
@@ -272,9 +274,24 @@ const T = {
     single: '隨機單張價格，請選擇張數。', card: '張', load: '價格讀取中…', fail: '無法讀取價格，請私訊詢問。', stale: '價格可能不是最新的，請透過私訊確認價格。', staleSub: '請選好商品與數量後私訊給我們，我們會以最新價格回覆。', stop: '此頁面目前無法使用。', pv: '這是預覽', ask: '價格請私訊', askSum: '+ 私訊詢價商品另計', saleTill: t => `🔥 限時特價 · 至 ${t}`, left: (h, m) => '剩 ' + (h ? `${h} 小時 ` : '') + `${m} 分鐘`,
     hi: '您好！我想訂購 🙏', tline: (b, y) => `合計 ${b} 盒 / ${y}（僅商品價 · 運費與 PayPal 手續費另計）`,
     fxline: v => `≈ ${v}（以日圓計價 · 僅供參考）`, pline: t => `價格時間 ${t} · 報價時可能變動`
+  },
+  it: {
+    sub: 'BOX giapponesi sigillati · Japan → Worldwide', h1: 'LISTA ORDINE', asof: 'Prezzi aggiornati al',
+    s1: 'Tocca ＋ per scegliere', s2: 'Controlla', s3: 'Incolla in chat',
+    fs: 'FLASH SALE', fsH: 'Prezzi a tempo limitato', rec: 'TOP', recH: 'Consigliati', poke: 'Pokémon', op: 'ONE PIECE', etc: 'Altro',
+    yes: 'Con pellicola', no: 'Senza pellicola', box: 'box', items: 'articoli',
+    barNote: '+ spedizione · commissione PayPal (5%) esclusa', dm: 'Copia e apri DM', wa: 'WhatsApp',
+    chk: 'Controlla il tuo ordine', total: 'Totale',
+    n1: 'I prezzi sono indicativi e possono cambiare al momento del preventivo.', n2: 'Il pagamento è calcolato in JPY. Le altre valute sono stime.', n3: 'Spedizione e commissione PayPal (5%) escluse. Wise è senza commissioni.',
+    goDm: 'OK, copia e apri DM', goWa: 'OK, invia su WhatsApp', back: 'Indietro', list: 'Vedi la mia lista', rm: 'Rimuovi',
+    copied: 'Copiato! Incollalo nella nostra DM e invia.', copyFail: 'Impossibile copiare. Tieni premuto il testo qui sotto per copiarlo.',
+    pick: 'Prima tocca ＋ per scegliere gli articoli.', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: "l'una", find: 'Cerca', none: 'Nessun risultato. Chiedici in DM.', again: (d, b) => `Aggiungi di nuovo la scelta precedente (${d} · ${b} box)`, miss: n => `${n} articolo/i non disponibili ora sono stati esclusi.`, clear: 'Cancella tutto', undo: 'Annulla', cleared: 'Cancellato.', fresh: '↺ Nuova lista',
+    single: 'Prezzo per carta (casuale). Scegli quante carte.', card: 'carte', load: 'Caricamento prezzi…', fail: 'Impossibile caricare i prezzi. Chiedici in DM.', stale: 'I prezzi potrebbero non essere aggiornati. Conferma il prezzo in DM.', staleSub: 'Scegli articoli e quantità e inviali in DM. Ti risponderemo con il prezzo attuale.', stop: 'Questa pagina non è disponibile al momento.', pv: 'Questa è un\'anteprima', ask: 'Prezzo in DM', askSum: '+ articoli con prezzo in DM esclusi', saleTill: t => `🔥 FLASH SALE · fino al ${t}`, left: (h, m) => 'Termina tra ' + (h ? `${h} h ` : '') + `${m} min`,
+    hi: 'Hi! I would like to order 🙏', tline: (b, y) => `Total ${b} boxes / ${y} (items only · shipping & PayPal fee extra)`,
+    fxline: v => `≈ ${v} (charged in JPY · estimate)`, pline: t => `Prices as of ${t} JST · may change at quote`
   }
 };
-const LANGS = [['ko', '한국어'], ['en', 'EN'], ['zh', '中文'], ['ja', '日本語']];
+const LANGS = [['ko', '한국어'], ['en', 'EN'], ['it', 'IT'], ['zh', '中文'], ['ja', '日本語']];
 const CURS = ['JPY', 'KRW', 'USD', 'EUR', 'GBP', 'AUD', 'NZD', 'CAD', 'HKD', 'TWD', 'CNY'];
 const SYM = { JPY: '¥', KRW: '₩', USD: 'US$', EUR: '€', GBP: '£', AUD: 'A$', NZD: 'NZ$', CAD: 'C$', HKD: 'HK$', TWD: 'NT$', CNY: 'CN¥' };
 const DEC0 = { JPY: 1, KRW: 1, TWD: 1 };
@@ -287,6 +304,7 @@ function pickLang(list) {
     if (s.startsWith('zh')) return 'zh';
     if (s.startsWith('en')) return 'en';
     if (s.startsWith('ja')) return 'ja';
+    if (s.startsWith('it')) return 'it';
   }
   return 'en';
 }
@@ -319,6 +337,10 @@ const S = {
   shopId: (qs.get('s') || (ownMark ? '' : pathSeg)).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32), shop: null, pv: qs.get('pv') === '1'
 };
 if (!T[S.lang]) S.lang = 'en';
+// 販売員の店：前に開いたことがあれば、その店の名前・ロゴ・色をすぐ出す（初めてなら灰色で待つ）
+const SHOP_MEMO = id => 'ppo_shop_' + id;
+if (S.shopId || S.pv) document.documentElement.classList.add('wait');
+if (S.shopId && !S.pv) { try { const m = JSON.parse(localStorage.getItem(SHOP_MEMO(S.shopId)) || 'null'); if (m && m.ok) applyShop(m); } catch (e) {} }
 const t = () => T[S.lang];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -345,7 +367,7 @@ function pr(i, v) {
 }
 const was = (i, v) => { const r = v === 'n' ? i.rno : i.ry; return saleOn() && r > pr(i, v) ? r : 0; };
 function saleTime(e) {
-  const loc = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-TW' }[S.lang] || 'en-US';
+  const loc = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-TW', it: 'it-IT' }[S.lang] || 'en-US';
   try { return new Date(e).toLocaleString(loc, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (x) { return new Date(e).toLocaleString(); }
 }
 let saleTimer = 0;
@@ -399,7 +421,8 @@ async function load() {
       if (window.PPO_PATH_SHOP && !qs.get('s')) { location.replace('/' + sh.moved + location.search + location.hash); return; }
       qs.set('s', sh.moved); location.replace(location.pathname + '?' + qs.toString() + location.hash); return;
     }
-    if (sh && sh.ok) applyShop(sh); else { S.data = null; S.err = sh && sh.stop ? 'stop' : 'shop'; S.stopped = !!(sh && sh.stop); }
+    if (sh && sh.ok) { applyShop(sh); try { localStorage.setItem(SHOP_MEMO(S.shopId), JSON.stringify({ ok: true, name: sh.name, logo: sh.logo, theme: sh.theme, ig: sh.ig, wa: sh.wa })); } catch (e) {} }
+    else { try { localStorage.removeItem(SHOP_MEMO(S.shopId)); } catch (e) {} const th = document.getElementById('thcss'); if (th) th.remove(); const oe = document.getElementById('ownEdit'); if (oe) oe.remove(); S.shop = null; S.data = null; S.err = sh && sh.stop ? 'stop' : 'shop'; S.stopped = !!(sh && sh.stop); }
   }
   if (S.shop && S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
   if (S.pv && S.data && !Object.keys(S.cart).length) { S.data.items.slice(0, 2).forEach(i => { S.cart[key(i.id, 'y')] = 1; }); }
@@ -420,6 +443,7 @@ function applyShop(sh) {
     if (fu && (!fl || fl.href !== fu)) { if (!fl) { fl = document.createElement('link'); fl.id = 'thfont'; fl.rel = 'stylesheet'; document.head.appendChild(fl); } fl.href = fu; }
   }
   document.title = (name || 'Shop') + ' · Order list';
+  document.documentElement.classList.remove('wait');
   if (S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
   if (!S.pv) ownEditLink();
 }
