@@ -381,6 +381,10 @@ function armSale() {
   const ms = S.data.sale.e - Date.now() + 300;
   if (ms < 2147483000) saleTimer = setTimeout(() => { render(); if (S.sheet) renderSheet(); }, ms);
 }
+// 開いたまま30分たったら値段を読み直す（何時間も前の値段のまま注文されないように）。選んだ数はそのまま
+function freshen() { if (!document.hidden && !S.pv && S.loadedAt && Date.now() - S.loadedAt > 30 * 60e3) load(); }
+document.addEventListener('visibilitychange', freshen);
+setInterval(freshen, 5 * 60e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.data && S.data.sale && !saleOn() && document.querySelector('.sale')) { render(); if (S.sheet) renderSheet(); } });
 
 // ===== データ =====
@@ -400,6 +404,7 @@ function norm(d) {
   return { at: d.at || '', stale, sale, items, singles, rates, rec: (d.rec || []).map(String).filter(id => ids.has(id)).slice(0, 3), wa: String(d.wa || '').replace(/[^\d]/g, ''), ig: String(d.ig || (window.PPO && PPO.ig) || '') };
 }
 async function load() {
+  S.loadedAt = Date.now();
   const url = window.PPO && PPO.feed;
   // 販売員の店（?s=店ID）：値段は全員同じ feed から。店の名前・見た目・宛先だけ別に読む
   const shopP = S.shopId && !S.pv ? fetch(String(url).replace(/feed=1/, 'shop=' + encodeURIComponent(S.shopId)), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ ok: false })) : null;
@@ -782,7 +787,7 @@ loadCart();
 render();
 load();
 // テスト用に外から見えるようにする
-window.PPO_TEST = { S, T, applyShop, sk, pickLang, pickCur, tidy, norm, orderText, lines, totals, setQ, fx, render, igFor, addLast, clearAll, loadCart };
+window.PPO_TEST = { S, T, applyShop, sk, pickLang, pickCur, tidy, norm, orderText, lines, totals, setQ, fx, render, igFor, addLast, clearAll, loadCart, freshen };
 </script>
 </body>
 </html>
