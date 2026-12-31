@@ -212,7 +212,33 @@ s.was{color:var(--sub);font-weight:400;font-size:.82em;margin-right:6px;text-dec
 <div class="sheet" id="sheet"><div class="bg" data-close></div><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
 <script>
+// どこかで止まって何も出ないとき：真っ黒のままにせず、DMで注文できる案内を出す（12/31）
+(function () {
+  function show() {
+    var r = document.getElementById('root');
+    if (!r || r.children.length || document.getElementById('ppoFail')) return;
+    var ig = (window.PPO && PPO.ig) || 'pokeparceljp';
+    var d = document.createElement('div');
+    d.id = 'ppoFail';
+    d.style.cssText = 'margin:40px 20px;padding:20px;border:1px solid #5a4a20;border-radius:14px;background:#14120d;color:#fff;font:16px/1.6 sans-serif;text-align:center';
+    d.innerHTML = '\uD398\uC774\uC9C0\uB97C \uC5F4 \uC218 \uC5C6\uC5B4\uC694. Instagram DM\uC73C\uB85C \uC8FC\uBB38\uD574 \uC8FC\uC138\uC694.<br>Could not load this page. Please order by Instagram DM.<br><br>' +
+      '<a style="display:inline-block;padding:12px 20px;border-radius:999px;background:#f2c14e;color:#111;font-weight:900;text-decoration:none" href="https://ig.me/m/' + encodeURIComponent(ig) + '">Instagram DM</a>' +
+      '<br><br><a style="color:#cfc8b8" href="javascript:location.reload()">\u21BB Reload</a>';
+    r.appendChild(d);
+  }
+  window.addEventListener('error', function () { setTimeout(show, 0); });
+  window.addEventListener('load', function () { setTimeout(show, 15000); });
+})();
+</script>
+<script>
 'use strict';
+// 端末に保存できないブラウザ（Cookie・サイトのデータを止めている設定、一部のアプリの中の画面）でも動くように：
+// そのときは保存せず、ページを開いている間だけ覚える（12/31 お客さんの画面が真っ黒になった件）
+const store = (() => {
+  try { const s = window.localStorage, k = '__ppo_t'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) {}
+  const m = {};
+  return { getItem: k => (Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } };
+})();
 // ===== 言葉 =====
 const T = {
   ko: {
@@ -331,8 +357,8 @@ const OWN_PATH = { pokeparceljp: '-', pokeparcelhktw: 'hktw' };
 const pathSeg = window.PPO_PATH_SHOP ? decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase() : '';
 const ownMark = OWN_PATH[pathSeg] || '';
 const S = {
-  lang: qs.get('lang') || localStorage.getItem('ppo_lang') || pickLang(navList),
-  cur: qs.get('cur') || localStorage.getItem('ppo_cur') || pickCur(navList),
+  lang: qs.get('lang') || store.getItem('ppo_lang') || pickLang(navList),
+  cur: qs.get('cur') || store.getItem('ppo_cur') || pickCur(navList),
   data: null, cart: {}, sheet: null,
   shopId: (qs.get('s') || (ownMark ? '' : pathSeg)).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32), shop: null, pv: qs.get('pv') === '1'
 };
@@ -340,7 +366,7 @@ if (!T[S.lang]) S.lang = 'en';
 // 販売員の店：前に開いたことがあれば、その店の名前・ロゴ・色をすぐ出す（初めてなら灰色で待つ）
 const SHOP_MEMO = id => 'ppo_shop_' + id;
 if (S.shopId || S.pv) document.documentElement.classList.add('wait');
-if (S.shopId && !S.pv) { try { const m = JSON.parse(localStorage.getItem(SHOP_MEMO(S.shopId)) || 'null'); if (m && m.ok) applyShop(m); } catch (e) {} }
+if (S.shopId && !S.pv) { try { const m = JSON.parse(store.getItem(SHOP_MEMO(S.shopId)) || 'null'); if (m && m.ok) applyShop(m); } catch (e) {} }
 const t = () => T[S.lang];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -426,8 +452,8 @@ async function load() {
       if (window.PPO_PATH_SHOP && !qs.get('s')) { location.replace('/' + sh.moved + location.search + location.hash); return; }
       qs.set('s', sh.moved); location.replace(location.pathname + '?' + qs.toString() + location.hash); return;
     }
-    if (sh && sh.ok) { applyShop(sh); try { localStorage.setItem(SHOP_MEMO(S.shopId), JSON.stringify({ ok: true, name: sh.name, logo: sh.logo, theme: sh.theme, ig: sh.ig, wa: sh.wa })); } catch (e) {} }
-    else { try { localStorage.removeItem(SHOP_MEMO(S.shopId)); } catch (e) {} const th = document.getElementById('thcss'); if (th) th.remove(); const oe = document.getElementById('ownEdit'); if (oe) oe.remove(); S.shop = null; S.data = null; S.err = sh && sh.stop ? 'stop' : 'shop'; S.stopped = !!(sh && sh.stop); }
+    if (sh && sh.ok) { applyShop(sh); try { store.setItem(SHOP_MEMO(S.shopId), JSON.stringify({ ok: true, name: sh.name, logo: sh.logo, theme: sh.theme, ig: sh.ig, wa: sh.wa })); } catch (e) {} }
+    else { try { store.removeItem(SHOP_MEMO(S.shopId)); } catch (e) {} const th = document.getElementById('thcss'); if (th) th.remove(); const oe = document.getElementById('ownEdit'); if (oe) oe.remove(); S.shop = null; S.data = null; S.err = sh && sh.stop ? 'stop' : 'shop'; S.stopped = !!(sh && sh.stop); }
   }
   if (S.shop && S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
   if (S.pv && S.data && !Object.keys(S.cart).length) { S.data.items.slice(0, 2).forEach(i => { S.cart[key(i.id, 'y')] = 1; }); }
@@ -456,7 +482,7 @@ function applyShop(sh) {
 function ownEditLink() {
   if (document.getElementById('ownEdit')) return;
   let m = null;
-  try { m = (JSON.parse(localStorage.getItem('ppo_make_mine') || '[]') || []).find(x => x && x.id === S.shopId && /^[A-Za-z0-9]{10,64}$/.test(String(x.key))); } catch (e) {}
+  try { m = (JSON.parse(store.getItem('ppo_make_mine') || '[]') || []).find(x => x && x.id === S.shopId && /^[A-Za-z0-9]{10,64}$/.test(String(x.key))); } catch (e) {}
   const mk = window.PPO_PATH_SHOP ? '/make/' : 'make.html';
   const a = document.createElement('a');
   a.id = 'ownEdit'; a.href = m ? mk + '?edit=' + S.shopId + '.' + m.key : mk + '?shop=' + S.shopId + '&ig=' + encodeURIComponent(S.shop.ig || '');
@@ -505,19 +531,19 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.ge
 const mmdd = () => { const d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); };
 // 店ごとに分けて残す（今のPokeParcelのページは今まで通りの名前）
 const sk = n => S.pv ? n + '_pv' : S.shopId ? n + '_' + S.shopId : n;
-function saveCart() { try { localStorage.setItem(sk('ppo_cart'), JSON.stringify({ c: S.cart, cp: S.copiedDay || '' })); } catch (e) {} }
+function saveCart() { try { store.setItem(sk('ppo_cart'), JSON.stringify({ c: S.cart, cp: S.copiedDay || '' })); } catch (e) {} }
 function loadCart() {
   S.cart = {}; S.copiedDay = '';
   try {
-    const o = JSON.parse(localStorage.getItem(sk('ppo_cart')) || 'null');
+    const o = JSON.parse(store.getItem(sk('ppo_cart')) || 'null');
     if (o && o.c) { if (o.cp && o.cp !== today()) { S.cart = {}; } else { S.cart = o.c; S.copiedDay = o.cp || ''; } }
   } catch (e) {}
   saveCart();
 }
-function lastPick() { try { const o = JSON.parse(localStorage.getItem(sk('ppo_last')) || 'null'); return o && o.c && Object.keys(o.c).length ? o : null; } catch (e) { return null; } }
+function lastPick() { try { const o = JSON.parse(store.getItem(sk('ppo_last')) || 'null'); return o && o.c && Object.keys(o.c).length ? o : null; } catch (e) { return null; } }
 function rememberPick() {
   S.copiedDay = today(); saveCart();
-  try { localStorage.setItem(sk('ppo_last'), JSON.stringify({ c: Object.assign({}, S.cart), d: mmdd(), b: totals().n })); } catch (e) {}
+  try { store.setItem(sk('ppo_last'), JSON.stringify({ c: Object.assign({}, S.cart), d: mmdd(), b: totals().n })); } catch (e) {}
 }
 // 前に選んだ商品をもう一度：今の値段で入れる。今ない商品は外して知らせる
 function addLast() {
@@ -761,7 +787,7 @@ document.addEventListener('click', e => {
   if (el && el.hasAttribute('data-undo')) { const u = toast.undo; document.getElementById('toast').style.display = 'none'; toast.undo = null; if (u) u(); return; }
   if (el && el.hasAttribute('data-fresh')) { e.stopPropagation(); clearAll(); return; }
   if (!el) return;
-  if (el.dataset.lang) { S.lang = el.dataset.lang; localStorage.setItem('ppo_lang', S.lang); render(); return; }
+  if (el.dataset.lang) { S.lang = el.dataset.lang; store.setItem('ppo_lang', S.lang); render(); return; }
   if (el.dataset.k && el.dataset.d) { const k = el.dataset.k; setQ(k, q(k) + Number(el.dataset.d)); refreshKey(k); return; }
   if (el.dataset.go) { if (!totals().n) { toast(t().pick); return; } openSheet(el.dataset.go); return; }
   if (el.hasAttribute('data-list')) { openSheet('list'); return; }
@@ -782,7 +808,7 @@ document.addEventListener('input', e => {
 document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input.q')) setTimeout(() => e.target.select(), 0); });
 document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input.q')) { const k = e.target.dataset.k; e.target.value = q(k); setTimeout(() => refreshKey(k), 0); } });
 document.getElementById('q').addEventListener('input', applyFind);
-document.getElementById('cur').addEventListener('change', e => { S.cur = e.target.value; localStorage.setItem('ppo_cur', S.cur); render(); });
+document.getElementById('cur').addEventListener('change', e => { S.cur = e.target.value; store.setItem('ppo_cur', S.cur); render(); });
 loadCart();
 render();
 load();
