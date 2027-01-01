@@ -214,7 +214,14 @@ s.was{color:var(--sub);font-weight:400;font-size:.82em;margin-right:6px;text-dec
 <script>
 // どこかで止まって何も出ないとき：真っ黒のままにせず、DMで注文できる案内を出す（12/31）
 (function () {
-  function show() {
+  var why = '';
+  // スクショ1枚で原因が分かるように：止まった理由の番号・行・ブラウザ名（画面に出すだけ。どこにも送らない）
+  function browser() {
+    var u = navigator.userAgent || '', m, list = [['KAKAOTALK', /KAKAOTALK\/?([\d.]*)/], ['Instagram', /Instagram ([\d]+)/], ['Whale', /Whale\/(\d+)/], ['Samsung', /SamsungBrowser\/(\d+)/], ['Edge', /Edg[eA]?\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Firefox', /Firefox\/(\d+)/], ['Chrome', /Chrom(?:e|ium)\/(\d+)/], ['Safari', /Version\/(\d+[.\d]*).*Safari/], ['IE', /(?:MSIE |rv:)(\d+).*like Gecko|MSIE (\d+)/]];
+    for (var i = 0; i < list.length; i++) { m = u.match(list[i][1]); if (m) return list[i][0] + ' ' + (m[1] || m[2] || ''); }
+    return u.slice(0, 60);
+  }
+  function show(code) {
     var r = document.getElementById('root');
     if (!r || r.children.length || document.getElementById('ppoFail')) return;
     var ig = (window.PPO && PPO.ig) || 'pokeparceljp';
@@ -223,122 +230,426 @@ s.was{color:var(--sub);font-weight:400;font-size:.82em;margin-right:6px;text-dec
     d.style.cssText = 'margin:40px 20px;padding:20px;border:1px solid #5a4a20;border-radius:14px;background:#14120d;color:#fff;font:16px/1.6 sans-serif;text-align:center';
     d.innerHTML = '\uD398\uC774\uC9C0\uB97C \uC5F4 \uC218 \uC5C6\uC5B4\uC694. Instagram DM\uC73C\uB85C \uC8FC\uBB38\uD574 \uC8FC\uC138\uC694.<br>Could not load this page. Please order by Instagram DM.<br><br>' +
       '<a style="display:inline-block;padding:12px 20px;border-radius:999px;background:#f2c14e;color:#111;font-weight:900;text-decoration:none" href="https://ig.me/m/' + encodeURIComponent(ig) + '">Instagram DM</a>' +
-      '<br><br><a style="color:#cfc8b8" href="javascript:location.reload()">\u21BB Reload</a>';
+      '<br><br><a style="color:#cfc8b8" href="javascript:location.reload()">\u21BB Reload</a>' +
+      '<div id="ppoCode" style="margin-top:14px;font-size:11px;color:#8a8478;word-break:break-all"></div>';
     r.appendChild(d);
+    document.getElementById('ppoCode').textContent = code + ' \u00B7 ' + browser();
   }
-  window.addEventListener('error', function () { setTimeout(show, 0); });
-  window.addEventListener('load', function () { setTimeout(show, 15000); });
+  window.addEventListener('error', function (e) {
+    if (!e || !e.message || why) return;
+    var msg = String(e.message);
+    var kind = /syntax|unexpected|expected|reserved|invalid or unexpected/i.test(msg) ? 'E-SYNTAX' : /storage|security/i.test(msg) ? 'E-STORE' : /not defined|undefined|null|is not a function/i.test(msg) ? 'E-OLD' : 'E-JS';
+    why = kind + ' L' + (e.lineno || 0) + ' ' + msg.replace(/^Uncaught\s*/, '').slice(0, 50);
+    setTimeout(function () { show(why); }, 0);
+  });
+  window.addEventListener('load', function () { setTimeout(function () { show(why || 'E-TIME'); }, 15000); });
 })();
 </script>
 <script>
+if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;
+if (window.Element && !Element.prototype.after) Element.prototype.after = function (n) { this.parentNode.insertBefore(n, this.nextSibling); };
+if (window.Element && !Element.prototype.matches) Element.prototype.matches = Element.prototype.webkitMatchesSelector || Element.prototype.msMatchesSelector;
+</script>
+<script>
 'use strict';
-// 端末に保存できないブラウザ（Cookie・サイトのデータを止めている設定、一部のアプリの中の画面）でも動くように：
-// そのときは保存せず、ページを開いている間だけ覚える（12/31 お客さんの画面が真っ黒になった件）
-const store = (() => {
-  try { const s = window.localStorage, k = '__ppo_t'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) {}
-  const m = {};
-  return { getItem: k => (Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } };
+function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e.return; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+var store = (() => {
+  try {
+    var s = window.localStorage,
+      k = '__ppo_t';
+    s.setItem(k, '1');
+    s.removeItem(k);
+    return s;
+  } catch (e) {}
+  var m = {};
+  return {
+    getItem: k => Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null,
+    setItem: (k, v) => {
+      m[k] = String(v);
+    },
+    removeItem: k => {
+      delete m[k];
+    }
+  };
 })();
-// ===== 言葉 =====
-const T = {
+var T = {
   ko: {
-    sub: '일본판 미개봉 BOX · Japan → Worldwide', h1: '주문표 · ORDER', asof: '가격 기준',
-    s1: '＋로 선택', s2: '내용 확인', s3: 'DM에 붙여넣기',
-    fs: 'FLASH SALE', fsH: '기간 한정 가격', rec: '추천', recH: '지금 추천 BOX', poke: '포켓몬', op: '원피스', etc: '그 외',
-    yes: '슈링크 있음', no: '슈링크 없음', box: '박스', items: '상품가',
-    barNote: '+ 배송비 · PayPal 수수료(5%) 별도', dm: '복사해서 DM으로', wa: 'WhatsApp',
-    chk: '주문 내용 확인', total: '합계',
-    n1: '가격은 참고용이며, 견적 시점에 바뀔 수 있어요.', n2: '결제는 엔화 기준이에요. 다른 통화는 참고용이에요.', n3: '배송비와 PayPal 수수료(5%)는 별도예요. Wise·MOIN은 수수료 없음.',
-    goDm: 'OK, 복사하고 DM 열기', goWa: 'OK, WhatsApp으로 보내기', back: '돌아가기', list: '선택 목록 보기', rm: '삭제',
-    copied: '복사했어요! DM에 붙여넣고 보내주세요.', copyFail: '복사가 안 됐어요. 아래 내용을 길게 눌러 복사해 주세요.',
-    pick: '먼저 ＋로 상품을 골라 주세요.', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1장', find: '상품 검색', none: '찾는 상품이 없어요. DM으로 물어봐 주세요.', again: (d, b) => `이전에 고른 상품 다시 넣기 (${d} · ${b}박스)`, miss: n => `지금 없는 상품 ${n}개는 뺐어요.`, clear: '전부 지우기', undo: '되돌리기', cleared: '전부 지웠어요.', fresh: '↺ 새로 고르기',
-    single: '랜덤 1장당 가격이에요. 장수를 골라 주세요.', card: '장', load: '가격을 불러오는 중…', fail: '가격을 불러오지 못했어요. DM으로 물어봐 주세요.', stale: '가격이 최신인지 확인되지 않았어요. 가격은 DM으로 확인해 주세요.', staleSub: '상품과 수량을 골라 DM으로 보내 주시면, 최신 가격으로 안내해 드려요.', stop: '이 페이지는 지금 사용할 수 없어요.', pv: '미리보기입니다', ask: '가격 DM 문의', askSum: '+ DM 문의 상품은 별도', saleTill: t => `🔥 FLASH SALE · ${t}까지`, left: (h, m) => (h ? `${h}시간 ` : '') + `${m}분 남음`,
-    hi: '안녕하세요! 주문하고 싶어요 🙏', tline: (b, y) => `합계 ${b}박스 / ${y} (상품가만 · 배송비·PayPal 수수료 별도)`,
-    fxline: v => `≈ ${v} (결제는 엔화 기준 · 참고용)`, pline: t => `가격 기준 ${t} · 견적 시 바뀔 수 있어요`
+    sub: '일본판 미개봉 BOX · Japan → Worldwide',
+    h1: '주문표 · ORDER',
+    asof: '가격 기준',
+    s1: '＋로 선택',
+    s2: '내용 확인',
+    s3: 'DM에 붙여넣기',
+    fs: 'FLASH SALE',
+    fsH: '기간 한정 가격',
+    rec: '추천',
+    recH: '지금 추천 BOX',
+    poke: '포켓몬',
+    op: '원피스',
+    etc: '그 외',
+    yes: '슈링크 있음',
+    no: '슈링크 없음',
+    box: '박스',
+    items: '상품가',
+    barNote: '+ 배송비 · PayPal 수수료(5%) 별도',
+    dm: '복사해서 DM으로',
+    wa: 'WhatsApp',
+    chk: '주문 내용 확인',
+    total: '합계',
+    n1: '가격은 참고용이며, 견적 시점에 바뀔 수 있어요.',
+    n2: '결제는 엔화 기준이에요. 다른 통화는 참고용이에요.',
+    n3: '배송비와 PayPal 수수료(5%)는 별도예요. Wise·MOIN은 수수료 없음.',
+    goDm: 'OK, 복사하고 DM 열기',
+    goWa: 'OK, WhatsApp으로 보내기',
+    back: '돌아가기',
+    list: '선택 목록 보기',
+    rm: '삭제',
+    copied: '복사했어요! DM에 붙여넣고 보내주세요.',
+    copyFail: '복사가 안 됐어요. 아래 내용을 길게 눌러 복사해 주세요.',
+    pick: '먼저 ＋로 상품을 골라 주세요.',
+    sgl: 'Singles',
+    sglH: 'Singles · Random Bulk',
+    per: '1장',
+    find: '상품 검색',
+    none: '찾는 상품이 없어요. DM으로 물어봐 주세요.',
+    again: (d, b) => "\uC774\uC804\uC5D0 \uACE0\uB978 \uC0C1\uD488 \uB2E4\uC2DC \uB123\uAE30 (".concat(d, " \xB7 ").concat(b, "\uBC15\uC2A4)"),
+    miss: n => "\uC9C0\uAE08 \uC5C6\uB294 \uC0C1\uD488 ".concat(n, "\uAC1C\uB294 \uBE90\uC5B4\uC694."),
+    clear: '전부 지우기',
+    undo: '되돌리기',
+    cleared: '전부 지웠어요.',
+    fresh: '↺ 새로 고르기',
+    single: '랜덤 1장당 가격이에요. 장수를 골라 주세요.',
+    card: '장',
+    load: '가격을 불러오는 중…',
+    fail: '가격을 불러오지 못했어요. DM으로 물어봐 주세요.',
+    stale: '가격이 최신인지 확인되지 않았어요. 가격은 DM으로 확인해 주세요.',
+    staleSub: '상품과 수량을 골라 DM으로 보내 주시면, 최신 가격으로 안내해 드려요.',
+    stop: '이 페이지는 지금 사용할 수 없어요.',
+    pv: '미리보기입니다',
+    ask: '가격 DM 문의',
+    askSum: '+ DM 문의 상품은 별도',
+    saleTill: t => "\uD83D\uDD25 FLASH SALE \xB7 ".concat(t, "\uAE4C\uC9C0"),
+    left: (h, m) => (h ? "".concat(h, "\uC2DC\uAC04 ") : '') + "".concat(m, "\uBD84 \uB0A8\uC74C"),
+    hi: '안녕하세요! 주문하고 싶어요 🙏',
+    tline: (b, y) => "\uD569\uACC4 ".concat(b, "\uBC15\uC2A4 / ").concat(y, " (\uC0C1\uD488\uAC00\uB9CC \xB7 \uBC30\uC1A1\uBE44\xB7PayPal \uC218\uC218\uB8CC \uBCC4\uB3C4)"),
+    fxline: v => "\u2248 ".concat(v, " (\uACB0\uC81C\uB294 \uC5D4\uD654 \uAE30\uC900 \xB7 \uCC38\uACE0\uC6A9)"),
+    pline: t => "\uAC00\uACA9 \uAE30\uC900 ".concat(t, " \xB7 \uACAC\uC801 \uC2DC \uBC14\uB014 \uC218 \uC788\uC5B4\uC694")
   },
   en: {
-    sub: 'Sealed Japanese BOX · Japan → Worldwide', h1: 'ORDER LIST', asof: 'Prices as of',
-    s1: 'Tap ＋ to pick', s2: 'Check', s3: 'Paste in our chat',
-    fs: 'FLASH SALE', fsH: 'Limited-time prices', rec: 'PICK', recH: 'Recommended', poke: 'Pokémon', op: 'ONE PIECE', etc: 'Others',
-    yes: 'With shrink', no: 'No shrink', box: 'boxes', items: 'items',
-    barNote: '+ shipping · PayPal fee (5%) extra', dm: 'Copy & open DM', wa: 'WhatsApp',
-    chk: 'Check your order', total: 'Total',
-    n1: 'Prices are a guide and may change at the time of your quote.', n2: 'Charged in JPY. Other currencies are estimates.', n3: 'Shipping and PayPal fee (5%) are extra. Wise has no fee.',
-    goDm: 'OK, copy & open DM', goWa: 'OK, send on WhatsApp', back: 'Back', list: 'View my list', rm: 'Remove',
-    copied: 'Copied! Paste it in our DM and send.', copyFail: 'Could not copy. Long-press the text below to copy it.',
-    pick: 'Tap ＋ to choose items first.', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: 'each', find: 'Search', none: 'No match. Please ask us in DM.', again: (d, b) => `Add my previous picks again (${d} · ${b} boxes)`, miss: n => `${n} item(s) are not available now and were left out.`, clear: 'Clear all', undo: 'Undo', cleared: 'Cleared.', fresh: '↺ Start a new list',
-    single: 'Price per card (random). Choose how many cards.', card: 'cards', load: 'Loading prices…', fail: 'Could not load prices. Please ask us in DM.', stale: 'Prices may not be up to date. Please confirm the price by DM.', staleSub: 'Pick items and quantities and send them by DM. We will reply with the current price.', stop: 'This page is not available right now.', pv: 'This is a preview', ask: 'Ask in DM', askSum: '+ Ask-in-DM items not included', saleTill: t => `🔥 FLASH SALE · until ${t}`, left: (h, m) => 'Ends in ' + (h ? `${h}h ` : '') + `${m} min`,
-    hi: 'Hi! I would like to order 🙏', tline: (b, y) => `Total ${b} boxes / ${y} (items only · shipping & PayPal fee extra)`,
-    fxline: v => `≈ ${v} (charged in JPY · estimate)`, pline: t => `Prices as of ${t} JST · may change at quote`
+    sub: 'Sealed Japanese BOX · Japan → Worldwide',
+    h1: 'ORDER LIST',
+    asof: 'Prices as of',
+    s1: 'Tap ＋ to pick',
+    s2: 'Check',
+    s3: 'Paste in our chat',
+    fs: 'FLASH SALE',
+    fsH: 'Limited-time prices',
+    rec: 'PICK',
+    recH: 'Recommended',
+    poke: 'Pokémon',
+    op: 'ONE PIECE',
+    etc: 'Others',
+    yes: 'With shrink',
+    no: 'No shrink',
+    box: 'boxes',
+    items: 'items',
+    barNote: '+ shipping · PayPal fee (5%) extra',
+    dm: 'Copy & open DM',
+    wa: 'WhatsApp',
+    chk: 'Check your order',
+    total: 'Total',
+    n1: 'Prices are a guide and may change at the time of your quote.',
+    n2: 'Charged in JPY. Other currencies are estimates.',
+    n3: 'Shipping and PayPal fee (5%) are extra. Wise has no fee.',
+    goDm: 'OK, copy & open DM',
+    goWa: 'OK, send on WhatsApp',
+    back: 'Back',
+    list: 'View my list',
+    rm: 'Remove',
+    copied: 'Copied! Paste it in our DM and send.',
+    copyFail: 'Could not copy. Long-press the text below to copy it.',
+    pick: 'Tap ＋ to choose items first.',
+    sgl: 'Singles',
+    sglH: 'Singles · Random Bulk',
+    per: 'each',
+    find: 'Search',
+    none: 'No match. Please ask us in DM.',
+    again: (d, b) => "Add my previous picks again (".concat(d, " \xB7 ").concat(b, " boxes)"),
+    miss: n => "".concat(n, " item(s) are not available now and were left out."),
+    clear: 'Clear all',
+    undo: 'Undo',
+    cleared: 'Cleared.',
+    fresh: '↺ Start a new list',
+    single: 'Price per card (random). Choose how many cards.',
+    card: 'cards',
+    load: 'Loading prices…',
+    fail: 'Could not load prices. Please ask us in DM.',
+    stale: 'Prices may not be up to date. Please confirm the price by DM.',
+    staleSub: 'Pick items and quantities and send them by DM. We will reply with the current price.',
+    stop: 'This page is not available right now.',
+    pv: 'This is a preview',
+    ask: 'Ask in DM',
+    askSum: '+ Ask-in-DM items not included',
+    saleTill: t => "\uD83D\uDD25 FLASH SALE \xB7 until ".concat(t),
+    left: (h, m) => 'Ends in ' + (h ? "".concat(h, "h ") : '') + "".concat(m, " min"),
+    hi: 'Hi! I would like to order 🙏',
+    tline: (b, y) => "Total ".concat(b, " boxes / ").concat(y, " (items only \xB7 shipping & PayPal fee extra)"),
+    fxline: v => "\u2248 ".concat(v, " (charged in JPY \xB7 estimate)"),
+    pline: t => "Prices as of ".concat(t, " JST \xB7 may change at quote")
   },
   ja: {
-    sub: '日本の未開封BOX · Japan → Worldwide', h1: '注文表 · ORDER', asof: '価格の時刻',
-    s1: '＋で選ぶ', s2: '内容を確認', s3: 'DMに貼る',
-    fs: 'FLASH SALE', fsH: '期間限定の価格', rec: 'おすすめ', recH: 'いまのおすすめBOX', poke: 'ポケモン', op: 'ワンピース', etc: 'その他',
-    yes: 'シュリンクあり', no: 'シュリンクなし', box: '箱', items: '商品代',
-    barNote: '+ 送料・PayPal手数料(5%)は別', dm: 'コピーしてDMへ', wa: 'WhatsApp',
-    chk: '注文内容の確認', total: '合計',
-    n1: '価格は目安です。お見積もりの時点で変わることがあります。', n2: 'お支払いは円で計算します。ほかの通貨は目安です。', n3: '送料とPayPal手数料(5%)は別です。Wise・MOINは手数料なし。',
-    goDm: 'OK、コピーしてDMを開く', goWa: 'OK、WhatsAppで送る', back: '戻る', list: '選んだ商品を見る', rm: '削除',
-    copied: 'コピーしました！DMに貼って送ってください。', copyFail: 'コピーできませんでした。下の文を長押ししてコピーしてください。',
-    pick: 'まず＋で商品を選んでください。', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '1枚', find: '商品を探す', none: '見つかりません。DMでお問い合わせください。', again: (d, b) => `前に選んだ商品をもう一度入れる（${d}・${b}箱）`, miss: n => `今はない商品${n}つを外しました。`, clear: '全部消す', undo: '元に戻す', cleared: '全部消しました。', fresh: '↺ 新しく選び直す',
-    single: 'ランダムの1枚あたりの値段です。枚数を選んでください。', card: '枚', load: '価格を読み込み中…', fail: '価格を読み込めませんでした。DMでお問い合わせください。', stale: '値段が最新か確かめられていません。値段はDMで確認してください。', staleSub: '商品と数を選んでDMで送ってください。今の値段でお返事します。', stop: 'このページは今使えません。', pv: 'これは見本です', ask: '価格はDMで', askSum: '＋DMで聞く商品は別', saleTill: t => `🔥 セール中・${t}まで`, left: (h, m) => 'あと' + (h ? `${h}時間` : '') + `${m}分`,
-    hi: 'こんにちは！注文したいです🙏', tline: (b, y) => `合計 ${b}箱 / ${y}（商品代のみ・送料とPayPal手数料は別）`,
-    fxline: v => `≈ ${v}（お支払いは円で計算・目安）`, pline: t => `価格の時刻 ${t}・お見積もりで変わることがあります`
+    sub: '日本の未開封BOX · Japan → Worldwide',
+    h1: '注文表 · ORDER',
+    asof: '価格の時刻',
+    s1: '＋で選ぶ',
+    s2: '内容を確認',
+    s3: 'DMに貼る',
+    fs: 'FLASH SALE',
+    fsH: '期間限定の価格',
+    rec: 'おすすめ',
+    recH: 'いまのおすすめBOX',
+    poke: 'ポケモン',
+    op: 'ワンピース',
+    etc: 'その他',
+    yes: 'シュリンクあり',
+    no: 'シュリンクなし',
+    box: '箱',
+    items: '商品代',
+    barNote: '+ 送料・PayPal手数料(5%)は別',
+    dm: 'コピーしてDMへ',
+    wa: 'WhatsApp',
+    chk: '注文内容の確認',
+    total: '合計',
+    n1: '価格は目安です。お見積もりの時点で変わることがあります。',
+    n2: 'お支払いは円で計算します。ほかの通貨は目安です。',
+    n3: '送料とPayPal手数料(5%)は別です。Wise・MOINは手数料なし。',
+    goDm: 'OK、コピーしてDMを開く',
+    goWa: 'OK、WhatsAppで送る',
+    back: '戻る',
+    list: '選んだ商品を見る',
+    rm: '削除',
+    copied: 'コピーしました！DMに貼って送ってください。',
+    copyFail: 'コピーできませんでした。下の文を長押ししてコピーしてください。',
+    pick: 'まず＋で商品を選んでください。',
+    sgl: 'Singles',
+    sglH: 'Singles · Random Bulk',
+    per: '1枚',
+    find: '商品を探す',
+    none: '見つかりません。DMでお問い合わせください。',
+    again: (d, b) => "\u524D\u306B\u9078\u3093\u3060\u5546\u54C1\u3092\u3082\u3046\u4E00\u5EA6\u5165\u308C\u308B\uFF08".concat(d, "\u30FB").concat(b, "\u7BB1\uFF09"),
+    miss: n => "\u4ECA\u306F\u306A\u3044\u5546\u54C1".concat(n, "\u3064\u3092\u5916\u3057\u307E\u3057\u305F\u3002"),
+    clear: '全部消す',
+    undo: '元に戻す',
+    cleared: '全部消しました。',
+    fresh: '↺ 新しく選び直す',
+    single: 'ランダムの1枚あたりの値段です。枚数を選んでください。',
+    card: '枚',
+    load: '価格を読み込み中…',
+    fail: '価格を読み込めませんでした。DMでお問い合わせください。',
+    stale: '値段が最新か確かめられていません。値段はDMで確認してください。',
+    staleSub: '商品と数を選んでDMで送ってください。今の値段でお返事します。',
+    stop: 'このページは今使えません。',
+    pv: 'これは見本です',
+    ask: '価格はDMで',
+    askSum: '＋DMで聞く商品は別',
+    saleTill: t => "\uD83D\uDD25 \u30BB\u30FC\u30EB\u4E2D\u30FB".concat(t, "\u307E\u3067"),
+    left: (h, m) => 'あと' + (h ? "".concat(h, "\u6642\u9593") : '') + "".concat(m, "\u5206"),
+    hi: 'こんにちは！注文したいです🙏',
+    tline: (b, y) => "\u5408\u8A08 ".concat(b, "\u7BB1 / ").concat(y, "\uFF08\u5546\u54C1\u4EE3\u306E\u307F\u30FB\u9001\u6599\u3068PayPal\u624B\u6570\u6599\u306F\u5225\uFF09"),
+    fxline: v => "\u2248 ".concat(v, "\uFF08\u304A\u652F\u6255\u3044\u306F\u5186\u3067\u8A08\u7B97\u30FB\u76EE\u5B89\uFF09"),
+    pline: t => "\u4FA1\u683C\u306E\u6642\u523B ".concat(t, "\u30FB\u304A\u898B\u7A4D\u3082\u308A\u3067\u5909\u308F\u308B\u3053\u3068\u304C\u3042\u308A\u307E\u3059")
   },
   zh: {
-    sub: '日版未拆封 BOX · Japan → Worldwide', h1: '訂購表 · ORDER', asof: '價格時間',
-    s1: '按＋選擇', s2: '確認', s3: '貼到私訊',
-    fs: 'FLASH SALE', fsH: '限時特價', rec: '推薦', recH: '本日推薦 BOX', poke: '寶可夢', op: '航海王', etc: '其他',
-    yes: '有膜', no: '無膜', box: '盒', items: '商品價',
-    barNote: '+ 運費 · PayPal 手續費 (5%) 另計', dm: '複製並開啟私訊', wa: 'WhatsApp',
-    chk: '確認訂單內容', total: '合計',
-    n1: '價格僅供參考，報價時可能會有變動。', n2: '以日圓計價付款，其他幣別僅供參考。', n3: '運費與 PayPal 手續費 (5%) 另計。Wise 無手續費。',
-    goDm: 'OK，複製並開啟私訊', goWa: 'OK，用 WhatsApp 傳送', back: '返回', list: '查看已選商品', rm: '刪除',
-    copied: '已複製！請貼到私訊後傳送。', copyFail: '無法複製，請長按下方文字複製。',
-    pick: '請先按＋選擇商品。', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: '每張', find: '搜尋商品', none: '找不到商品，請私訊詢問。', again: (d, b) => `再次加入上次選的商品（${d}・${b} 盒）`, miss: n => `有 ${n} 項商品目前沒有，已移除。`, clear: '全部清除', undo: '復原', cleared: '已全部清除。', fresh: '↺ 重新選擇',
-    single: '隨機單張價格，請選擇張數。', card: '張', load: '價格讀取中…', fail: '無法讀取價格，請私訊詢問。', stale: '價格可能不是最新的，請透過私訊確認價格。', staleSub: '請選好商品與數量後私訊給我們，我們會以最新價格回覆。', stop: '此頁面目前無法使用。', pv: '這是預覽', ask: '價格請私訊', askSum: '+ 私訊詢價商品另計', saleTill: t => `🔥 限時特價 · 至 ${t}`, left: (h, m) => '剩 ' + (h ? `${h} 小時 ` : '') + `${m} 分鐘`,
-    hi: '您好！我想訂購 🙏', tline: (b, y) => `合計 ${b} 盒 / ${y}（僅商品價 · 運費與 PayPal 手續費另計）`,
-    fxline: v => `≈ ${v}（以日圓計價 · 僅供參考）`, pline: t => `價格時間 ${t} · 報價時可能變動`
+    sub: '日版未拆封 BOX · Japan → Worldwide',
+    h1: '訂購表 · ORDER',
+    asof: '價格時間',
+    s1: '按＋選擇',
+    s2: '確認',
+    s3: '貼到私訊',
+    fs: 'FLASH SALE',
+    fsH: '限時特價',
+    rec: '推薦',
+    recH: '本日推薦 BOX',
+    poke: '寶可夢',
+    op: '航海王',
+    etc: '其他',
+    yes: '有膜',
+    no: '無膜',
+    box: '盒',
+    items: '商品價',
+    barNote: '+ 運費 · PayPal 手續費 (5%) 另計',
+    dm: '複製並開啟私訊',
+    wa: 'WhatsApp',
+    chk: '確認訂單內容',
+    total: '合計',
+    n1: '價格僅供參考，報價時可能會有變動。',
+    n2: '以日圓計價付款，其他幣別僅供參考。',
+    n3: '運費與 PayPal 手續費 (5%) 另計。Wise 無手續費。',
+    goDm: 'OK，複製並開啟私訊',
+    goWa: 'OK，用 WhatsApp 傳送',
+    back: '返回',
+    list: '查看已選商品',
+    rm: '刪除',
+    copied: '已複製！請貼到私訊後傳送。',
+    copyFail: '無法複製，請長按下方文字複製。',
+    pick: '請先按＋選擇商品。',
+    sgl: 'Singles',
+    sglH: 'Singles · Random Bulk',
+    per: '每張',
+    find: '搜尋商品',
+    none: '找不到商品，請私訊詢問。',
+    again: (d, b) => "\u518D\u6B21\u52A0\u5165\u4E0A\u6B21\u9078\u7684\u5546\u54C1\uFF08".concat(d, "\u30FB").concat(b, " \u76D2\uFF09"),
+    miss: n => "\u6709 ".concat(n, " \u9805\u5546\u54C1\u76EE\u524D\u6C92\u6709\uFF0C\u5DF2\u79FB\u9664\u3002"),
+    clear: '全部清除',
+    undo: '復原',
+    cleared: '已全部清除。',
+    fresh: '↺ 重新選擇',
+    single: '隨機單張價格，請選擇張數。',
+    card: '張',
+    load: '價格讀取中…',
+    fail: '無法讀取價格，請私訊詢問。',
+    stale: '價格可能不是最新的，請透過私訊確認價格。',
+    staleSub: '請選好商品與數量後私訊給我們，我們會以最新價格回覆。',
+    stop: '此頁面目前無法使用。',
+    pv: '這是預覽',
+    ask: '價格請私訊',
+    askSum: '+ 私訊詢價商品另計',
+    saleTill: t => "\uD83D\uDD25 \u9650\u6642\u7279\u50F9 \xB7 \u81F3 ".concat(t),
+    left: (h, m) => '剩 ' + (h ? "".concat(h, " \u5C0F\u6642 ") : '') + "".concat(m, " \u5206\u9418"),
+    hi: '您好！我想訂購 🙏',
+    tline: (b, y) => "\u5408\u8A08 ".concat(b, " \u76D2 / ").concat(y, "\uFF08\u50C5\u5546\u54C1\u50F9 \xB7 \u904B\u8CBB\u8207 PayPal \u624B\u7E8C\u8CBB\u53E6\u8A08\uFF09"),
+    fxline: v => "\u2248 ".concat(v, "\uFF08\u4EE5\u65E5\u5713\u8A08\u50F9 \xB7 \u50C5\u4F9B\u53C3\u8003\uFF09"),
+    pline: t => "\u50F9\u683C\u6642\u9593 ".concat(t, " \xB7 \u5831\u50F9\u6642\u53EF\u80FD\u8B8A\u52D5")
   },
   it: {
-    sub: 'BOX giapponesi sigillati · Japan → Worldwide', h1: 'LISTA ORDINE', asof: 'Prezzi aggiornati al',
-    s1: 'Tocca ＋ per scegliere', s2: 'Controlla', s3: 'Incolla in chat',
-    fs: 'FLASH SALE', fsH: 'Prezzi a tempo limitato', rec: 'TOP', recH: 'Consigliati', poke: 'Pokémon', op: 'ONE PIECE', etc: 'Altro',
-    yes: 'Con pellicola', no: 'Senza pellicola', box: 'box', items: 'articoli',
-    barNote: '+ spedizione · commissione PayPal (5%) esclusa', dm: 'Copia e apri DM', wa: 'WhatsApp',
-    chk: 'Controlla il tuo ordine', total: 'Totale',
-    n1: 'I prezzi sono indicativi e possono cambiare al momento del preventivo.', n2: 'Il pagamento è calcolato in JPY. Le altre valute sono stime.', n3: 'Spedizione e commissione PayPal (5%) escluse. Wise è senza commissioni.',
-    goDm: 'OK, copia e apri DM', goWa: 'OK, invia su WhatsApp', back: 'Indietro', list: 'Vedi la mia lista', rm: 'Rimuovi',
-    copied: 'Copiato! Incollalo nella nostra DM e invia.', copyFail: 'Impossibile copiare. Tieni premuto il testo qui sotto per copiarlo.',
-    pick: 'Prima tocca ＋ per scegliere gli articoli.', sgl: 'Singles', sglH: 'Singles · Random Bulk', per: "l'una", find: 'Cerca', none: 'Nessun risultato. Chiedici in DM.', again: (d, b) => `Aggiungi di nuovo la scelta precedente (${d} · ${b} box)`, miss: n => `${n} articolo/i non disponibili ora sono stati esclusi.`, clear: 'Cancella tutto', undo: 'Annulla', cleared: 'Cancellato.', fresh: '↺ Nuova lista',
-    single: 'Prezzo per carta (casuale). Scegli quante carte.', card: 'carte', load: 'Caricamento prezzi…', fail: 'Impossibile caricare i prezzi. Chiedici in DM.', stale: 'I prezzi potrebbero non essere aggiornati. Conferma il prezzo in DM.', staleSub: 'Scegli articoli e quantità e inviali in DM. Ti risponderemo con il prezzo attuale.', stop: 'Questa pagina non è disponibile al momento.', pv: 'Questa è un\'anteprima', ask: 'Prezzo in DM', askSum: '+ articoli con prezzo in DM esclusi', saleTill: t => `🔥 FLASH SALE · fino al ${t}`, left: (h, m) => 'Termina tra ' + (h ? `${h} h ` : '') + `${m} min`,
-    hi: 'Hi! I would like to order 🙏', tline: (b, y) => `Total ${b} boxes / ${y} (items only · shipping & PayPal fee extra)`,
-    fxline: v => `≈ ${v} (charged in JPY · estimate)`, pline: t => `Prices as of ${t} JST · may change at quote`
+    sub: 'BOX giapponesi sigillati · Japan → Worldwide',
+    h1: 'LISTA ORDINE',
+    asof: 'Prezzi aggiornati al',
+    s1: 'Tocca ＋ per scegliere',
+    s2: 'Controlla',
+    s3: 'Incolla in chat',
+    fs: 'FLASH SALE',
+    fsH: 'Prezzi a tempo limitato',
+    rec: 'TOP',
+    recH: 'Consigliati',
+    poke: 'Pokémon',
+    op: 'ONE PIECE',
+    etc: 'Altro',
+    yes: 'Con pellicola',
+    no: 'Senza pellicola',
+    box: 'box',
+    items: 'articoli',
+    barNote: '+ spedizione · commissione PayPal (5%) esclusa',
+    dm: 'Copia e apri DM',
+    wa: 'WhatsApp',
+    chk: 'Controlla il tuo ordine',
+    total: 'Totale',
+    n1: 'I prezzi sono indicativi e possono cambiare al momento del preventivo.',
+    n2: 'Il pagamento è calcolato in JPY. Le altre valute sono stime.',
+    n3: 'Spedizione e commissione PayPal (5%) escluse. Wise è senza commissioni.',
+    goDm: 'OK, copia e apri DM',
+    goWa: 'OK, invia su WhatsApp',
+    back: 'Indietro',
+    list: 'Vedi la mia lista',
+    rm: 'Rimuovi',
+    copied: 'Copiato! Incollalo nella nostra DM e invia.',
+    copyFail: 'Impossibile copiare. Tieni premuto il testo qui sotto per copiarlo.',
+    pick: 'Prima tocca ＋ per scegliere gli articoli.',
+    sgl: 'Singles',
+    sglH: 'Singles · Random Bulk',
+    per: "l'una",
+    find: 'Cerca',
+    none: 'Nessun risultato. Chiedici in DM.',
+    again: (d, b) => "Aggiungi di nuovo la scelta precedente (".concat(d, " \xB7 ").concat(b, " box)"),
+    miss: n => "".concat(n, " articolo/i non disponibili ora sono stati esclusi."),
+    clear: 'Cancella tutto',
+    undo: 'Annulla',
+    cleared: 'Cancellato.',
+    fresh: '↺ Nuova lista',
+    single: 'Prezzo per carta (casuale). Scegli quante carte.',
+    card: 'carte',
+    load: 'Caricamento prezzi…',
+    fail: 'Impossibile caricare i prezzi. Chiedici in DM.',
+    stale: 'I prezzi potrebbero non essere aggiornati. Conferma il prezzo in DM.',
+    staleSub: 'Scegli articoli e quantità e inviali in DM. Ti risponderemo con il prezzo attuale.',
+    stop: 'Questa pagina non è disponibile al momento.',
+    pv: 'Questa è un\'anteprima',
+    ask: 'Prezzo in DM',
+    askSum: '+ articoli con prezzo in DM esclusi',
+    saleTill: t => "\uD83D\uDD25 FLASH SALE \xB7 fino al ".concat(t),
+    left: (h, m) => 'Termina tra ' + (h ? "".concat(h, " h ") : '') + "".concat(m, " min"),
+    hi: 'Hi! I would like to order 🙏',
+    tline: (b, y) => "Total ".concat(b, " boxes / ").concat(y, " (items only \xB7 shipping & PayPal fee extra)"),
+    fxline: v => "\u2248 ".concat(v, " (charged in JPY \xB7 estimate)"),
+    pline: t => "Prices as of ".concat(t, " JST \xB7 may change at quote")
   }
 };
-const LANGS = [['ko', '한국어'], ['en', 'EN'], ['it', 'IT'], ['zh', '中文'], ['ja', '日本語']];
-const CURS = ['JPY', 'KRW', 'USD', 'EUR', 'GBP', 'AUD', 'NZD', 'CAD', 'HKD', 'TWD', 'CNY'];
-const SYM = { JPY: '¥', KRW: '₩', USD: 'US$', EUR: '€', GBP: '£', AUD: 'A$', NZD: 'NZ$', CAD: 'C$', HKD: 'HK$', TWD: 'NT$', CNY: 'CN¥' };
-const DEC0 = { JPY: 1, KRW: 1, TWD: 1 };
-
-// ===== 言語と通貨の最初の選び方（スマホの設定から） =====
+var LANGS = [['ko', '한국어'], ['en', 'EN'], ['it', 'IT'], ['zh', '中文'], ['ja', '日本語']];
+var CURS = ['JPY', 'KRW', 'USD', 'EUR', 'GBP', 'AUD', 'NZD', 'CAD', 'HKD', 'TWD', 'CNY'];
+var SYM = {
+  JPY: '¥',
+  KRW: '₩',
+  USD: 'US$',
+  EUR: '€',
+  GBP: '£',
+  AUD: 'A$',
+  NZD: 'NZ$',
+  CAD: 'C$',
+  HKD: 'HK$',
+  TWD: 'NT$',
+  CNY: 'CN¥'
+};
+var DEC0 = {
+  JPY: 1,
+  KRW: 1,
+  TWD: 1
+};
 function pickLang(list) {
-  for (const l of list) {
-    const s = String(l || '').toLowerCase();
-    if (s.startsWith('ko')) return 'ko';
-    if (s.startsWith('zh')) return 'zh';
-    if (s.startsWith('en')) return 'en';
-    if (s.startsWith('ja')) return 'ja';
-    if (s.startsWith('it')) return 'it';
+  var _iterator = _createForOfIteratorHelper(list),
+    _step;
+  try {
+    for (_iterator.s(); !(_step = _iterator.n()).done;) {
+      var l = _step.value;
+      var s = String(l || '').toLowerCase();
+      if (s.startsWith('ko')) return 'ko';
+      if (s.startsWith('zh')) return 'zh';
+      if (s.startsWith('en')) return 'en';
+      if (s.startsWith('ja')) return 'ja';
+      if (s.startsWith('it')) return 'it';
+    }
+  } catch (err) {
+    _iterator.e(err);
+  } finally {
+    _iterator.f();
   }
   return 'en';
 }
 function pickCur(list) {
-  const s = String(list[0] || '').toLowerCase();
-  const reg = (s.split('-')[1] || '').toUpperCase();
-  const byReg = { KR: 'KRW', US: 'USD', GB: 'GBP', AU: 'AUD', NZ: 'NZD', CA: 'CAD', HK: 'HKD', TW: 'TWD', CN: 'CNY', SG: 'USD', JP: 'JPY' };
-  const euro = ['DE', 'FR', 'ES', 'IT', 'NL', 'BE', 'AT', 'IE', 'PT', 'FI', 'GR', 'LU', 'SK', 'SI', 'EE', 'LV', 'LT', 'MT', 'CY', 'HR'];
+  var s = String(list[0] || '').toLowerCase();
+  var reg = (s.split('-')[1] || '').toUpperCase();
+  var byReg = {
+    KR: 'KRW',
+    US: 'USD',
+    GB: 'GBP',
+    AU: 'AUD',
+    NZ: 'NZD',
+    CA: 'CAD',
+    HK: 'HKD',
+    TW: 'TWD',
+    CN: 'CNY',
+    SG: 'USD',
+    JP: 'JPY'
+  };
+  var euro = ['DE', 'FR', 'ES', 'IT', 'NL', 'BE', 'AT', 'IE', 'PT', 'FI', 'GR', 'LU', 'SK', 'SI', 'EE', 'LV', 'LT', 'MT', 'CY', 'HR'];
   if (byReg[reg]) return byReg[reg];
   if (euro.includes(reg)) return 'EUR';
   if (s.startsWith('ko')) return 'KRW';
@@ -348,359 +659,667 @@ function pickCur(list) {
   if (/^(de|fr|es|it|nl|pt|fi|el)\b/.test(s)) return 'EUR';
   return 'USD';
 }
-
-// ===== 状態 =====
-const navList = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
-const qs = new URLSearchParams(location.search);
-// 販売員のサイトでのアドレスの最後（/店の名前）。有吉さん自身のページは OWN_PATH（店の表を読まず、今までの注文ページと同じ動き）
-const OWN_PATH = { pokeparceljp: '-', pokeparcelhktw: 'hktw' };
-const pathSeg = window.PPO_PATH_SHOP ? decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase() : '';
-const ownMark = OWN_PATH[pathSeg] || '';
-const S = {
+var navList = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+var qs = new URLSearchParams(location.search);
+var OWN_PATH = {
+  pokeparceljp: '-',
+  pokeparcelhktw: 'hktw'
+};
+var pathSeg = window.PPO_PATH_SHOP ? decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase() : '';
+var ownMark = OWN_PATH[pathSeg] || '';
+var S = {
   lang: qs.get('lang') || store.getItem('ppo_lang') || pickLang(navList),
   cur: qs.get('cur') || store.getItem('ppo_cur') || pickCur(navList),
-  data: null, cart: {}, sheet: null,
-  shopId: (qs.get('s') || (ownMark ? '' : pathSeg)).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32), shop: null, pv: qs.get('pv') === '1'
+  data: null,
+  cart: {},
+  sheet: null,
+  shopId: (qs.get('s') || (ownMark ? '' : pathSeg)).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32),
+  shop: null,
+  pv: qs.get('pv') === '1'
 };
 if (!T[S.lang]) S.lang = 'en';
-// 販売員の店：前に開いたことがあれば、その店の名前・ロゴ・色をすぐ出す（初めてなら灰色で待つ）
-const SHOP_MEMO = id => 'ppo_shop_' + id;
+var SHOP_MEMO = id => 'ppo_shop_' + id;
 if (S.shopId || S.pv) document.documentElement.classList.add('wait');
-if (S.shopId && !S.pv) { try { const m = JSON.parse(store.getItem(SHOP_MEMO(S.shopId)) || 'null'); if (m && m.ok) applyShop(m); } catch (e) {} }
-const t = () => T[S.lang];
-
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const unent = s => String(s || '').replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-// 「Black Bolt(DX)[SV11B]」→「Black Bolt (DX) [SV11B]」
-const tidy = s => unent(s).replace(/\s*\(\s*/g, ' (').replace(/\s*\)\s*/g, ') ').replace(/\s*\[/g, ' [').replace(/\s+/g, ' ').replace(/\) \[/g, ') [').trim();
-const yen = n => '¥' + Number(n).toLocaleString('en-US');
+if (S.shopId && !S.pv) {
+  try {
+    var m = JSON.parse(store.getItem(SHOP_MEMO(S.shopId)) || 'null');
+    if (m && m.ok) applyShop(m);
+  } catch (e) {}
+}
+var t = () => T[S.lang];
+var esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[c]);
+var unent = s => String(s || '').replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+var tidy = s => unent(s).replace(/\s*\(\s*/g, ' (').replace(/\s*\)\s*/g, ') ').replace(/\s*\[/g, ' [').replace(/\s+/g, ' ').replace(/\) \[/g, ') [').trim();
+var yen = n => '¥' + Number(n).toLocaleString('en-US');
 function fx(jpy) {
   if (S.cur === 'JPY' || !S.data) return '';
-  const r = S.data.rates && S.data.rates[S.cur];
+  var r = S.data.rates && S.data.rates[S.cur];
   if (!r) return '';
-  const v = jpy * r;
-  return SYM[S.cur] + (DEC0[S.cur] ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  var v = jpy * r;
+  return SYM[S.cur] + (DEC0[S.cur] ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }));
 }
-
-// セール中か（終わる時刻を過ぎたら、読み直しを待たずに通常の値段へ）
-const saleOn = () => !!(S.data && S.data.sale && Date.now() < S.data.sale.e);
-const isAsk = (i, v) => (i.ask || '').indexOf(v === 'n' ? 'n' : 'y') >= 0;
-const hasV = (i, v) => isAsk(i, v) || (v === 'n' ? i.no : i.y) > 0;
-// 今の値段：セールが終わっていたら通常の値段
+var saleOn = () => !!(S.data && S.data.sale && Date.now() < S.data.sale.e);
+var isAsk = (i, v) => (i.ask || '').indexOf(v === 'n' ? 'n' : 'y') >= 0;
+var hasV = (i, v) => isAsk(i, v) || (v === 'n' ? i.no : i.y) > 0;
 function pr(i, v) {
-  const p = v === 'n' ? i.no : i.y, r = v === 'n' ? i.rno : i.ry;
+  var p = v === 'n' ? i.no : i.y,
+    r = v === 'n' ? i.rno : i.ry;
   return r && !saleOn() ? r : p;
 }
-const was = (i, v) => { const r = v === 'n' ? i.rno : i.ry; return saleOn() && r > pr(i, v) ? r : 0; };
+var was = (i, v) => {
+  var r = v === 'n' ? i.rno : i.ry;
+  return saleOn() && r > pr(i, v) ? r : 0;
+};
 function saleTime(e) {
-  const loc = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-TW', it: 'it-IT' }[S.lang] || 'en-US';
-  try { return new Date(e).toLocaleString(loc, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (x) { return new Date(e).toLocaleString(); }
+  var loc = {
+    ko: 'ko-KR',
+    en: 'en-US',
+    ja: 'ja-JP',
+    zh: 'zh-TW',
+    it: 'it-IT'
+  }[S.lang] || 'en-US';
+  try {
+    return new Date(e).toLocaleString(loc, {
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch (x) {
+    return new Date(e).toLocaleString();
+  }
 }
-let saleTimer = 0;
-// 残り時間（本当の終わる時刻から数える。分は切り上げ）
-function saleLeft() { const ms = Math.max(0, S.data.sale.e - Date.now()), m = Math.ceil(ms / 60000); return t().left(Math.floor(m / 60), m % 60); }
-let leftTimer = null;
+var saleTimer = 0;
+function saleLeft() {
+  var ms = Math.max(0, S.data.sale.e - Date.now()),
+    m = Math.ceil(ms / 60000);
+  return t().left(Math.floor(m / 60), m % 60);
+}
+var leftTimer = null;
 function armSale() {
-  clearTimeout(saleTimer); clearInterval(leftTimer);
-  if (saleOn()) leftTimer = setInterval(() => { const el = document.querySelector('.sale .left'); if (el && saleOn()) el.textContent = saleLeft(); }, 10000);
+  clearTimeout(saleTimer);
+  clearInterval(leftTimer);
+  if (saleOn()) leftTimer = setInterval(() => {
+    var el = document.querySelector('.sale .left');
+    if (el && saleOn()) el.textContent = saleLeft();
+  }, 10000);
   if (!saleOn()) return;
-  const ms = S.data.sale.e - Date.now() + 300;
-  if (ms < 2147483000) saleTimer = setTimeout(() => { render(); if (S.sheet) renderSheet(); }, ms);
+  var ms = S.data.sale.e - Date.now() + 300;
+  if (ms < 2147483000) saleTimer = setTimeout(() => {
+    render();
+    if (S.sheet) renderSheet();
+  }, ms);
 }
-// 開いたまま30分たったら値段を読み直す（何時間も前の値段のまま注文されないように）。選んだ数はそのまま
-function freshen() { if (!document.hidden && !S.pv && S.loadedAt && Date.now() - S.loadedAt > 30 * 60e3) load(); }
+function freshen() {
+  if (!document.hidden && !S.pv && S.loadedAt && Date.now() - S.loadedAt > 30 * 60e3) load();
+}
 document.addEventListener('visibilitychange', freshen);
 setInterval(freshen, 5 * 60e3);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.data && S.data.sale && !saleOn() && document.querySelector('.sale')) { render(); if (S.sheet) renderSheet(); } });
-
-// ===== データ =====
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && S.data && S.data.sale && !saleOn() && document.querySelector('.sale')) {
+    render();
+    if (S.sheet) renderSheet();
+  }
+});
 function norm(d) {
-  // 12/29 価格API版：ask（y／n＝その種類は値段をDMで）・ry／rno（セール中の通常の値段）・sale.e（セールの終わる時刻）
-  const askOf = x => String(x.ask || '').replace(/[^yn]/g, '');
-  const items = (d.items || []).filter(x => x && x.id && (Number(x.y) > 0 || askOf(x).indexOf('y') >= 0) && ['ポケモン', 'ワンピース', 'その他'].includes(x.ch))
-    .map(x => ({ id: String(x.id), n: tidy(x.n), ch: x.ch, y: Number(x.y) > 0 ? Number(x.y) : 0, no: Number(x.no) > 0 ? Number(x.no) : 0,
-      ry: Number(x.ry) > 0 ? Number(x.ry) : 0, rno: Number(x.rno) > 0 ? Number(x.rno) : 0, ask: askOf(x) }));
-  const ids = new Set(items.map(x => x.id));
-  const rates = Object.assign({}, d.rates || {});
-  Object.keys(rates).forEach(k => { if (!(Number(rates[k]) > 0)) delete rates[k]; });
-  const singles = (d.items || []).filter(x => x && x.id && Number(x.y) > 0 && x.ch === 'シングル').map(x => ({ id: String(x.id), n: tidy(x.n), y: Number(x.y) }));
-  const okAt = Number(d.ok) || 0;
-  const stale = d.stale === true || (okAt > 0 && Date.now() - okAt > 3 * 3600e3);
-  const sale = d.sale && Number(d.sale.e) > 0 ? { e: Number(d.sale.e) } : null;
-  return { at: d.at || '', stale, sale, items, singles, rates, rec: (d.rec || []).map(String).filter(id => ids.has(id)).slice(0, 3), wa: String(d.wa || '').replace(/[^\d]/g, ''), ig: String(d.ig || (window.PPO && PPO.ig) || '') };
+  var askOf = x => String(x.ask || '').replace(/[^yn]/g, '');
+  var items = (d.items || []).filter(x => x && x.id && (Number(x.y) > 0 || askOf(x).indexOf('y') >= 0) && ['ポケモン', 'ワンピース', 'その他'].includes(x.ch)).map(x => ({
+    id: String(x.id),
+    n: tidy(x.n),
+    ch: x.ch,
+    y: Number(x.y) > 0 ? Number(x.y) : 0,
+    no: Number(x.no) > 0 ? Number(x.no) : 0,
+    ry: Number(x.ry) > 0 ? Number(x.ry) : 0,
+    rno: Number(x.rno) > 0 ? Number(x.rno) : 0,
+    ask: askOf(x)
+  }));
+  var ids = new Set(items.map(x => x.id));
+  var rates = Object.assign({}, d.rates || {});
+  Object.keys(rates).forEach(k => {
+    if (!(Number(rates[k]) > 0)) delete rates[k];
+  });
+  var singles = (d.items || []).filter(x => x && x.id && Number(x.y) > 0 && x.ch === 'シングル').map(x => ({
+    id: String(x.id),
+    n: tidy(x.n),
+    y: Number(x.y)
+  }));
+  var okAt = Number(d.ok) || 0;
+  var stale = d.stale === true || okAt > 0 && Date.now() - okAt > 3 * 3600e3;
+  var sale = d.sale && Number(d.sale.e) > 0 ? {
+    e: Number(d.sale.e)
+  } : null;
+  return {
+    at: d.at || '',
+    stale,
+    sale,
+    items,
+    singles,
+    rates,
+    rec: (d.rec || []).map(String).filter(id => ids.has(id)).slice(0, 3),
+    wa: String(d.wa || '').replace(/[^\d]/g, ''),
+    ig: String(d.ig || window.PPO && PPO.ig || '')
+  };
 }
-async function load() {
-  S.loadedAt = Date.now();
-  const url = window.PPO && PPO.feed;
-  // 販売員の店（?s=店ID）：値段は全員同じ feed から。店の名前・見た目・宛先だけ別に読む
-  const shopP = S.shopId && !S.pv ? fetch(String(url).replace(/feed=1/, 'shop=' + encodeURIComponent(S.shopId)), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ ok: false })) : null;
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const d = await res.json();
-    if (!d || !d.items || !d.items.length) throw new Error('empty');
-    S.data = norm(d);
-  } catch (e) {
-    S.data = null; S.err = String(e && e.message || e);
-  }
-  // 販売員のサイト（PPO_PATH_SHOP）で店の名前がないとき：だれの店でもないので値段を出さない
-  if (window.PPO_PATH_SHOP && !S.shopId && !S.pv && !ownMark) { S.data = null; S.err = 'shop'; }
-  if (shopP) {
-    const sh = await shopP;
-    // 店の名前（アドレス）を変えた店：前のアドレスで開かれたら新しいほうへ移る
-    if (sh && sh.moved && /^[a-z0-9-]{2,32}$/.test(sh.moved) && sh.moved !== S.shopId) {
-      if (window.PPO_PATH_SHOP && !qs.get('s')) { location.replace('/' + sh.moved + location.search + location.hash); return; }
-      qs.set('s', sh.moved); location.replace(location.pathname + '?' + qs.toString() + location.hash); return;
-    }
-    if (sh && sh.ok) { applyShop(sh); try { store.setItem(SHOP_MEMO(S.shopId), JSON.stringify({ ok: true, name: sh.name, logo: sh.logo, theme: sh.theme, ig: sh.ig, wa: sh.wa })); } catch (e) {} }
-    else { try { store.removeItem(SHOP_MEMO(S.shopId)); } catch (e) {} const th = document.getElementById('thcss'); if (th) th.remove(); const oe = document.getElementById('ownEdit'); if (oe) oe.remove(); S.shop = null; S.data = null; S.err = sh && sh.stop ? 'stop' : 'shop'; S.stopped = !!(sh && sh.stop); }
-  }
-  if (S.shop && S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
-  if (S.pv && S.data && !Object.keys(S.cart).length) { S.data.items.slice(0, 2).forEach(i => { S.cart[key(i.id, 'y')] = 1; }); }
-  render();
+function load() {
+  return _load.apply(this, arguments);
 }
-// 店の名前・ロゴ・見た目をあてる（値はここで確かめる。色は brand.js が #rrggbb だけ通す）
+function _load() {
+  _load = _asyncToGenerator(_regenerator().m(function _callee() {
+    var url, shopP, res, d, sh, th, oe, _t;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.p = _context.n) {
+        case 0:
+          S.loadedAt = Date.now();
+          url = window.PPO && PPO.feed;
+          shopP = S.shopId && !S.pv ? fetch(String(url).replace(/feed=1/, 'shop=' + encodeURIComponent(S.shopId)), {
+            cache: 'no-store'
+          }).then(r => r.json()).catch(() => ({
+            ok: false
+          })) : null;
+          _context.p = 1;
+          _context.n = 2;
+          return fetch(url, {
+            cache: 'no-store'
+          });
+        case 2:
+          res = _context.v;
+          if (res.ok) {
+            _context.n = 3;
+            break;
+          }
+          throw new Error('HTTP ' + res.status);
+        case 3:
+          _context.n = 4;
+          return res.json();
+        case 4:
+          d = _context.v;
+          if (!(!d || !d.items || !d.items.length)) {
+            _context.n = 5;
+            break;
+          }
+          throw new Error('empty');
+        case 5:
+          S.data = norm(d);
+          _context.n = 7;
+          break;
+        case 6:
+          _context.p = 6;
+          _t = _context.v;
+          S.data = null;
+          S.err = String(_t && _t.message || _t);
+        case 7:
+          if (window.PPO_PATH_SHOP && !S.shopId && !S.pv && !ownMark) {
+            S.data = null;
+            S.err = 'shop';
+          }
+          if (!shopP) {
+            _context.n = 11;
+            break;
+          }
+          _context.n = 8;
+          return shopP;
+        case 8:
+          sh = _context.v;
+          if (!(sh && sh.moved && /^[a-z0-9-]{2,32}$/.test(sh.moved) && sh.moved !== S.shopId)) {
+            _context.n = 10;
+            break;
+          }
+          if (!(window.PPO_PATH_SHOP && !qs.get('s'))) {
+            _context.n = 9;
+            break;
+          }
+          location.replace('/' + sh.moved + location.search + location.hash);
+          return _context.a(2);
+        case 9:
+          qs.set('s', sh.moved);
+          location.replace(location.pathname + '?' + qs.toString() + location.hash);
+          return _context.a(2);
+        case 10:
+          if (sh && sh.ok) {
+            applyShop(sh);
+            try {
+              store.setItem(SHOP_MEMO(S.shopId), JSON.stringify({
+                ok: true,
+                name: sh.name,
+                logo: sh.logo,
+                theme: sh.theme,
+                ig: sh.ig,
+                wa: sh.wa
+              }));
+            } catch (e) {}
+          } else {
+            try {
+              store.removeItem(SHOP_MEMO(S.shopId));
+            } catch (e) {}
+            th = document.getElementById('thcss');
+            if (th) th.remove();
+            oe = document.getElementById('ownEdit');
+            if (oe) oe.remove();
+            S.shop = null;
+            S.data = null;
+            S.err = sh && sh.stop ? 'stop' : 'shop';
+            S.stopped = !!(sh && sh.stop);
+          }
+        case 11:
+          if (S.shop && S.data) {
+            S.data.wa = S.shop.wa;
+            S.data.ig = S.shop.ig;
+          }
+          if (S.pv && S.data && !Object.keys(S.cart).length) {
+            S.data.items.slice(0, 2).forEach(i => {
+              S.cart[key(i.id, 'y')] = 1;
+            });
+          }
+          render();
+        case 12:
+          return _context.a(2);
+      }
+    }, _callee, null, [[1, 6]]);
+  }));
+  return _load.apply(this, arguments);
+}
 function applyShop(sh) {
-  const name = String(sh.name || '').slice(0, 40);
-  const logo = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(String(sh.logo || '')) ? sh.logo : '';
-  S.shop = { name, logo, ig: String(sh.ig || '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), wa: String(sh.wa || '').replace(/[^\d]/g, '').slice(0, 15) };
+  var name = String(sh.name || '').slice(0, 40);
+  var logo = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(String(sh.logo || '')) ? sh.logo : '';
+  S.shop = {
+    name,
+    logo,
+    ig: String(sh.ig || '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30),
+    wa: String(sh.wa || '').replace(/[^\d]/g, '').slice(0, 15)
+  };
   if (window.PPBrand) {
-    const th = PPBrand.normalize(sh.theme || {});
-    let st = document.getElementById('thcss');
-    if (!st) { st = document.createElement('style'); st.id = 'thcss'; document.head.appendChild(st); }
+    var th = PPBrand.normalize(sh.theme || {});
+    var st = document.getElementById('thcss');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'thcss';
+      document.head.appendChild(st);
+    }
     st.textContent = PPBrand.css(th);
-    const fu = PPBrand.fontUrl(th);
-    let fl = document.getElementById('thfont');
-    if (fu && (!fl || fl.href !== fu)) { if (!fl) { fl = document.createElement('link'); fl.id = 'thfont'; fl.rel = 'stylesheet'; document.head.appendChild(fl); } fl.href = fu; }
+    var fu = PPBrand.fontUrl(th);
+    var fl = document.getElementById('thfont');
+    if (fu && (!fl || fl.href !== fu)) {
+      if (!fl) {
+        fl = document.createElement('link');
+        fl.id = 'thfont';
+        fl.rel = 'stylesheet';
+        document.head.appendChild(fl);
+      }
+      fl.href = fu;
+    }
   }
   document.title = (name || 'Shop') + ' · Order list';
   document.documentElement.classList.remove('wait');
-  if (S.data) { S.data.wa = S.shop.wa; S.data.ig = S.shop.ig; }
+  if (S.data) {
+    S.data.wa = S.shop.wa;
+    S.data.ig = S.shop.ig;
+  }
   if (!S.pv) ownEditLink();
 }
-// ページの一番下に小さい「⚙ 管理者」：作った人のスマホならそのまま直す画面、ほかの端末は暗証番号で開く画面へ
 function ownEditLink() {
   if (document.getElementById('ownEdit')) return;
-  let m = null;
-  try { m = (JSON.parse(store.getItem('ppo_make_mine') || '[]') || []).find(x => x && x.id === S.shopId && /^[A-Za-z0-9]{10,64}$/.test(String(x.key))); } catch (e) {}
-  const mk = window.PPO_PATH_SHOP ? '/make/' : 'make.html';
-  const a = document.createElement('a');
-  a.id = 'ownEdit'; a.href = m ? mk + '?edit=' + S.shopId + '.' + m.key : mk + '?shop=' + S.shopId + '&ig=' + encodeURIComponent(S.shop.ig || '');
+  var m = null;
+  try {
+    m = (JSON.parse(store.getItem('ppo_make_mine') || '[]') || []).find(x => x && x.id === S.shopId && /^[A-Za-z0-9]{10,64}$/.test(String(x.key)));
+  } catch (e) {}
+  var mk = window.PPO_PATH_SHOP ? '/make/' : 'make.html';
+  var a = document.createElement('a');
+  a.id = 'ownEdit';
+  a.href = m ? mk + '?edit=' + S.shopId + '.' + m.key : mk + '?shop=' + S.shopId + '&ig=' + encodeURIComponent(S.shop.ig || '');
   a.textContent = '⚙ 管理者';
   a.style.cssText = 'display:block;width:max-content;margin:28px auto 0;padding:8px 14px;font-size:12px;color:var(--sub,#999);opacity:.7;text-decoration:none;border:1px solid currentColor;border-radius:999px';
   document.getElementById('root').after(a);
 }
-// 作る画面の見本（?pv=1）：同じ場所の作る画面からだけ受け取る
 window.addEventListener('message', e => {
   if (!S.pv || e.origin !== location.origin || !e.data || e.data.type !== 'ppo-pv') return;
-  applyShop(e.data.shop || {}); render();
+  applyShop(e.data.shop || {});
+  render();
 });
-
-// ===== カート =====
-const key = (id, v) => id + (v === 'n' ? 'n' : 'y');
-const q = k => S.cart[k] || 0;
+var key = (id, v) => id + (v === 'n' ? 'n' : 'y');
+var q = k => S.cart[k] || 0;
 function setQ(k, n) {
   n = Math.max(0, Math.min(999, Math.floor(Number(n) || 0)));
-  if (n) S.cart[k] = n; else delete S.cart[k];
+  if (n) S.cart[k] = n;else delete S.cart[k];
   saveCart();
 }
 function lines() {
-  const out = [];
+  var out = [];
   if (!S.data) return out;
   S.data.items.forEach(i => {
     ['y', 'n'].forEach(v => {
-      const n = q(key(i.id, v));
+      var n = q(key(i.id, v));
       if (!n) return;
       if (!hasV(i, v)) return;
-      const ask = isAsk(i, v), p = ask ? 0 : pr(i, v);
+      var ask = isAsk(i, v),
+        p = ask ? 0 : pr(i, v);
       if (!p && !ask) return;
-      out.push({ i, v, n, p, ask, two: hasV(i, 'n') });
+      out.push({
+        i,
+        v,
+        n,
+        p,
+        ask,
+        two: hasV(i, 'n')
+      });
     });
   });
-  // 12/30 シングル（ランダムの1枚あたりの値段＝バルク）も枚数を選べる
-  (S.data.singles || []).forEach(i => { const n = q(key(i.id, 'y')); if (n && i.y) out.push({ i, v: 'y', n, p: i.y, ask: false, two: false, sgl: true }); });
+  (S.data.singles || []).forEach(i => {
+    var n = q(key(i.id, 'y'));
+    if (n && i.y) out.push({
+      i,
+      v: 'y',
+      n,
+      p: i.y,
+      ask: false,
+      two: false,
+      sgl: true
+    });
+  });
   return out;
 }
-function totals() { let b = 0, c = 0, s = 0, a = false; lines().forEach(l => { if (l.sgl) c += l.n; else b += l.n; s += l.n * l.p; if (l.ask) a = true; }); return { b, c, n: b + c, s, a }; }
-// 「3箱 + 10枚」
-const cntText = (L, b, c) => (b || !c ? `${b} ${L.box}` : '') + (c ? `${b ? ' + ' : ''}${c} ${L.card}` : '');
-const vlabel = (l, lang) => l.two ? ' / ' + (l.v === 'n' ? T[lang].no : T[lang].yes) : '';
-
-// 選んだ数はこの端末の中だけに残す（DMから戻っても・閉じても）。コピーした翌日からは空にする
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const mmdd = () => { const d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); };
-// 店ごとに分けて残す（今のPokeParcelのページは今まで通りの名前）
-const sk = n => S.pv ? n + '_pv' : S.shopId ? n + '_' + S.shopId : n;
-function saveCart() { try { store.setItem(sk('ppo_cart'), JSON.stringify({ c: S.cart, cp: S.copiedDay || '' })); } catch (e) {} }
-function loadCart() {
-  S.cart = {}; S.copiedDay = '';
+function totals() {
+  var b = 0,
+    c = 0,
+    s = 0,
+    a = false;
+  lines().forEach(l => {
+    if (l.sgl) c += l.n;else b += l.n;
+    s += l.n * l.p;
+    if (l.ask) a = true;
+  });
+  return {
+    b,
+    c,
+    n: b + c,
+    s,
+    a
+  };
+}
+var cntText = (L, b, c) => (b || !c ? "".concat(b, " ").concat(L.box) : '') + (c ? "".concat(b ? ' + ' : '').concat(c, " ").concat(L.card) : '');
+var vlabel = (l, lang) => l.two ? ' / ' + (l.v === 'n' ? T[lang].no : T[lang].yes) : '';
+var today = () => {
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+};
+var mmdd = () => {
+  var d = new Date();
+  return d.getMonth() + 1 + '/' + d.getDate();
+};
+var sk = n => S.pv ? n + '_pv' : S.shopId ? n + '_' + S.shopId : n;
+function saveCart() {
   try {
-    const o = JSON.parse(store.getItem(sk('ppo_cart')) || 'null');
-    if (o && o.c) { if (o.cp && o.cp !== today()) { S.cart = {}; } else { S.cart = o.c; S.copiedDay = o.cp || ''; } }
+    store.setItem(sk('ppo_cart'), JSON.stringify({
+      c: S.cart,
+      cp: S.copiedDay || ''
+    }));
+  } catch (e) {}
+}
+function loadCart() {
+  S.cart = {};
+  S.copiedDay = '';
+  try {
+    var o = JSON.parse(store.getItem(sk('ppo_cart')) || 'null');
+    if (o && o.c) {
+      if (o.cp && o.cp !== today()) {
+        S.cart = {};
+      } else {
+        S.cart = o.c;
+        S.copiedDay = o.cp || '';
+      }
+    }
   } catch (e) {}
   saveCart();
 }
-function lastPick() { try { const o = JSON.parse(store.getItem(sk('ppo_last')) || 'null'); return o && o.c && Object.keys(o.c).length ? o : null; } catch (e) { return null; } }
-function rememberPick() {
-  S.copiedDay = today(); saveCart();
-  try { store.setItem(sk('ppo_last'), JSON.stringify({ c: Object.assign({}, S.cart), d: mmdd(), b: totals().n })); } catch (e) {}
+function lastPick() {
+  try {
+    var o = JSON.parse(store.getItem(sk('ppo_last')) || 'null');
+    return o && o.c && Object.keys(o.c).length ? o : null;
+  } catch (e) {
+    return null;
+  }
 }
-// 前に選んだ商品をもう一度：今の値段で入れる。今ない商品は外して知らせる
+function rememberPick() {
+  S.copiedDay = today();
+  saveCart();
+  try {
+    store.setItem(sk('ppo_last'), JSON.stringify({
+      c: Object.assign({}, S.cart),
+      d: mmdd(),
+      b: totals().n
+    }));
+  } catch (e) {}
+}
 function addLast() {
-  const o = lastPick(); if (!o || !S.data) return;
-  const byId = {}; S.data.items.concat(S.data.singles || []).forEach(i => byId[i.id] = i);
-  let miss = 0;
-  Object.keys(o.c).forEach(k => { const i = byId[k.slice(0, -1)], v = k.slice(-1); if (i && hasV(i, v)) setQ(k, o.c[k]); else miss++; });
+  var o = lastPick();
+  if (!o || !S.data) return;
+  var byId = {};
+  S.data.items.concat(S.data.singles || []).forEach(i => byId[i.id] = i);
+  var miss = 0;
+  Object.keys(o.c).forEach(k => {
+    var i = byId[k.slice(0, -1)],
+      v = k.slice(-1);
+    if (i && hasV(i, v)) setQ(k, o.c[k]);else miss++;
+  });
   render();
   if (miss) toast(t().miss(miss));
 }
-// 全部消す（まちがえても「元に戻す」で戻せる）
 function clearAll() {
-  const prev = Object.assign({}, S.cart);
-  S.cart = {}; S.copiedDay = ''; saveCart(); closeSheet(); render();
-  toast(t().cleared, () => { S.cart = prev; saveCart(); render(); }, 6000);
+  var prev = Object.assign({}, S.cart);
+  S.cart = {};
+  S.copiedDay = '';
+  saveCart();
+  closeSheet();
+  render();
+  toast(t().cleared, () => {
+    S.cart = prev;
+    saveCart();
+    render();
+  }, 6000);
 }
-const cartIsCopied = () => { const o = lastPick(); return !!(S.copiedDay && o && JSON.stringify(o.c) === JSON.stringify(S.cart)); };
-
-// ===== 注文文 =====
-// 有吉さんの決め（12/28）：商品と数だけ・いつも英語（あいさつ・値段・時刻・目印なし）
+var cartIsCopied = () => {
+  var o = lastPick();
+  return !!(S.copiedDay && o && JSON.stringify(o.c) === JSON.stringify(S.cart));
+};
 function orderText() {
-  // 12/28 数を先頭（スマホで折り返しても数が左にそろう）・シュリンクありは書かず、なしだけ No shrink・商品ごとに1行空ける
-  return lines().map(l => `${l.n} × ${l.i.n}${l.sgl ? ' (single card)' : ''}${l.two && l.v === 'n' ? ' / No shrink' : ''}`).join('\n\n');
+  return lines().map(l => "".concat(l.n, " \xD7 ").concat(l.i.n).concat(l.sgl ? ' (single card)' : '').concat(l.two && l.v === 'n' ? ' / No shrink' : '')).join('\n\n');
 }
-
-// ===== 画面 =====
-function stepper(k) { return `<span class="sw" data-sw="${k}">${stepIn(k)}</span>`; }
+function stepper(k) {
+  return "<span class=\"sw\" data-sw=\"".concat(k, "\">").concat(stepIn(k), "</span>");
+}
 function stepIn(k) {
-  const n = q(k);
-  if (!n) return `<button class="b p add" data-k="${k}" data-d="1" aria-label="+">＋</button>`;
-  return `<div class="st"><button class="b" data-k="${k}" data-d="-1" aria-label="-">−</button>` +
-    `<input class="q${n ? ' n' : ''}" data-k="${k}" type="text" inputmode="numeric" pattern="[0-9]*" value="${n}" aria-label="qty">` +
-    `<button class="b p" data-k="${k}" data-d="1" aria-label="+">＋</button></div>`;
+  var n = q(k);
+  if (!n) return "<button class=\"b p add\" data-k=\"".concat(k, "\" data-d=\"1\" aria-label=\"+\">\uFF0B</button>");
+  return "<div class=\"st\"><button class=\"b\" data-k=\"".concat(k, "\" data-d=\"-1\" aria-label=\"-\">\u2212</button>") + "<input class=\"q".concat(n ? ' n' : '', "\" data-k=\"").concat(k, "\" type=\"text\" inputmode=\"numeric\" pattern=\"[0-9]*\" value=\"").concat(n, "\" aria-label=\"qty\">") + "<button class=\"b p\" data-k=\"".concat(k, "\" data-d=\"1\" aria-label=\"+\">\uFF0B</button></div>");
 }
 function optsRec(i) {
-  const L = t(), two = hasV(i, 'n');
-  const one = v => { const p = pr(i, v), w = was(i, v);
-    const price = isAsk(i, v) ? `<span class="ptag ask">${esc(L.ask)}</span>` : `<span class="ptag yen${w ? ' on' : ''}"><span>${w ? `<s class="was">${yen(w)}</s><b class="sp">${yen(p)}</b>` : yen(p)}</span></span>${fx(p) ? `<span class="fx yen">≈ ${fx(p)}</span>` : ''}`;
-    return `<div class="opt"><div>${two ? `<span class="lab">${v === 'n' ? L.no : L.yes}</span>` : ''}${price}</div>${stepper(key(i.id, v))}</div>`; };
+  var L = t(),
+    two = hasV(i, 'n');
+  var one = v => {
+    var p = pr(i, v),
+      w = was(i, v);
+    var price = isAsk(i, v) ? "<span class=\"ptag ask\">".concat(esc(L.ask), "</span>") : "<span class=\"ptag yen".concat(w ? ' on' : '', "\"><span>").concat(w ? "<s class=\"was\">".concat(yen(w), "</s><b class=\"sp\">").concat(yen(p), "</b>") : yen(p), "</span></span>").concat(fx(p) ? "<span class=\"fx yen\">\u2248 ".concat(fx(p), "</span>") : '');
+    return "<div class=\"opt\"><div>".concat(two ? "<span class=\"lab\">".concat(v === 'n' ? L.no : L.yes, "</span>") : '').concat(price, "</div>").concat(stepper(key(i.id, v)), "</div>");
+  };
   return one('y') + (two ? one('n') : '');
 }
 function optsGrid(i) {
-  const L = t(), two = hasV(i, 'n');
-  const one = v => { const p = pr(i, v), w = was(i, v);
-    const price = isAsk(i, v) ? `<span class="pr ask">${esc(L.ask)}</span>` : `<span class="pr yen">${w ? `<s class="was">${yen(w)}</s><b class="sp">${yen(p)}</b>` : yen(p)}</span>${fx(p) ? `<span class="fx yen">≈ ${fx(p)}</span>` : ''}`;
-    return `<div class="opt"><div>${two ? `<span class="lab">${v === 'n' ? L.no : L.yes}</span>` : ''}${price}</div>${stepper(key(i.id, v))}</div>`; };
+  var L = t(),
+    two = hasV(i, 'n');
+  var one = v => {
+    var p = pr(i, v),
+      w = was(i, v);
+    var price = isAsk(i, v) ? "<span class=\"pr ask\">".concat(esc(L.ask), "</span>") : "<span class=\"pr yen\">".concat(w ? "<s class=\"was\">".concat(yen(w), "</s><b class=\"sp\">").concat(yen(p), "</b>") : yen(p), "</span>").concat(fx(p) ? "<span class=\"fx yen\">\u2248 ".concat(fx(p), "</span>") : '');
+    return "<div class=\"opt\"><div>".concat(two ? "<span class=\"lab\">".concat(v === 'n' ? L.no : L.yes, "</span>") : '').concat(price, "</div>").concat(stepper(key(i.id, v)), "</div>");
+  };
   return one('y') + (two ? one('n') : '');
 }
 function imgErr(el) {
-  if (!el.dataset.retry) { el.dataset.retry = '1'; setTimeout(() => { el.src = el.src.split('&r=')[0] + '&r=' + Date.now(); }, 1200); return; }
-  el.onerror = null; el.src = 'icon.svg'; el.style.objectFit = 'contain'; el.style.background = '#14120d';
+  if (!el.dataset.retry) {
+    el.dataset.retry = '1';
+    setTimeout(() => {
+      el.src = el.src.split('&r=')[0] + '&r=' + Date.now();
+    }, 1200);
+    return;
+  }
+  el.onerror = null;
+  el.src = 'icon.svg';
+  el.style.objectFit = 'contain';
+  el.style.background = '#14120d';
 }
-const img = id => (window.PPO && PPO.img ? PPO.img : 'https://www.silenthillksk.fun/silenthill_product_image.php?item_id=') + encodeURIComponent(id);
-
+var img = id => (window.PPO && PPO.img ? PPO.img : 'https://www.silenthillksk.fun/silenthill_product_image.php?item_id=') + encodeURIComponent(id);
 function renderTools() {
-  document.getElementById('langs').innerHTML = LANGS.map(([k, n]) => `<button data-lang="${k}" class="${S.lang === k ? 'on' : ''}">${n}</button>`).join('');
-  const sel = document.getElementById('cur');
-  const have = c => c === 'JPY' || (S.data && S.data.rates[c]);
-  sel.innerHTML = CURS.filter(c => !S.data || have(c)).map(c => `<option value="${c}"${S.cur === c ? ' selected' : ''}>${c}</option>`).join('');
-  if (S.data && !have(S.cur)) { S.cur = 'USD' in S.data.rates ? 'USD' : 'JPY'; sel.value = S.cur; }
+  document.getElementById('langs').innerHTML = LANGS.map(_ref => {
+    var _ref2 = _slicedToArray(_ref, 2),
+      k = _ref2[0],
+      n = _ref2[1];
+    return "<button data-lang=\"".concat(k, "\" class=\"").concat(S.lang === k ? 'on' : '', "\">").concat(n, "</button>");
+  }).join('');
+  var sel = document.getElementById('cur');
+  var have = c => c === 'JPY' || S.data && S.data.rates[c];
+  sel.innerHTML = CURS.filter(c => !S.data || have(c)).map(c => "<option value=\"".concat(c, "\"").concat(S.cur === c ? ' selected' : '', ">").concat(c, "</option>")).join('');
+  if (S.data && !have(S.cur)) {
+    S.cur = 'USD' in S.data.rates ? 'USD' : 'JPY';
+    sel.value = S.cur;
+  }
 }
 function render() {
-  const L = t();
+  var L = t();
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : S.lang;
   document.body.classList.toggle('empty', !totals().n);
   renderTools();
-  // 販売員の店（と作る画面の見本）は、店の名前を読むまで有吉さんの名前・ロゴを出さない（12/30）
-  const brand = S.shop ? (S.shop.logo ? `<img src="${esc(S.shop.logo)}" alt="">` : '') + `<div><b>${esc(S.shop.name)}</b>`
-    : (S.shopId || S.pv) ? `<div><b>&nbsp;</b>` : `<img src="logo.png" alt=""><div><b>PokeParcel JP</b>`;
+  var brand = S.shop ? (S.shop.logo ? "<img src=\"".concat(esc(S.shop.logo), "\" alt=\"\">") : '') + "<div><b>".concat(esc(S.shop.name), "</b>") : S.shopId || S.pv ? "<div><b>&nbsp;</b>" : "<img src=\"logo.png\" alt=\"\"><div><b>PokeParcel JP</b>";
   if (!S.shop && !S.shopId && !S.pv) document.title = 'PokeParcel JP · Order list';
   document.body.classList.toggle('stale', !!(S.data && S.data.stale));
-  let h = `<div class="top">${brand}<span>${esc(L.sub)}</span></div><h1>${esc(L.h1)}<small>${S.data && S.data.at ? esc(L.asof + ' ' + S.data.at + (S.lang === 'en' ? ' JST' : '')) : ''}</small></h1></div>`;
-  h += `<div class="steps"><div><i>1</i>${esc(L.s1)}</div><div><i>2</i>${esc(L.s2)}</div><div><i>3</i>${esc(L.s3)}</div></div>`;
-  const lp = lastPick();
-  if (S.data && lp && !totals().n) h += `<button class="again" data-again>${esc(L.again(lp.d, lp.b))}</button>`;
-  if (S.data && S.data.stale) h += `<div class="stl">⚠ ${esc(L.stale)}<b>${esc(L.staleSub)}</b></div>`;
-  else if (saleOn()) h += `<div class="sale">${esc(L.saleTill(saleTime(S.data.sale.e)))}<b class="left">${esc(saleLeft())}</b></div>`;
+  var h = "<div class=\"top\">".concat(brand, "<span>").concat(esc(L.sub), "</span></div><h1>").concat(esc(L.h1), "<small>").concat(S.data && S.data.at ? esc(L.asof + ' ' + S.data.at + (S.lang === 'en' ? ' JST' : '')) : '', "</small></h1></div>");
+  h += "<div class=\"steps\"><div><i>1</i>".concat(esc(L.s1), "</div><div><i>2</i>").concat(esc(L.s2), "</div><div><i>3</i>").concat(esc(L.s3), "</div></div>");
+  var lp = lastPick();
+  if (S.data && lp && !totals().n) h += "<button class=\"again\" data-again>".concat(esc(L.again(lp.d, lp.b)), "</button>");
+  if (S.data && S.data.stale) h += "<div class=\"stl\">\u26A0 ".concat(esc(L.stale), "<b>").concat(esc(L.staleSub), "</b></div>");else if (saleOn()) h += "<div class=\"sale\">".concat(esc(L.saleTill(saleTime(S.data.sale.e))), "<b class=\"left\">").concat(esc(saleLeft()), "</b></div>");
   armSale();
   if (!S.data) {
-    h += `<div class="msg">${esc(S.stopped ? L.stop : S.err ? L.fail : L.load)}</div>`;
+    h += "<div class=\"msg\">".concat(esc(S.stopped ? L.stop : S.err ? L.fail : L.load), "</div>");
   } else {
-    const byId = {}; S.data.items.forEach(i => byId[i.id] = i);
-    // セール中だけ、いちばん上に「FLASH SALE」の枠（同じ商品は元の枠にも残す。数はどちらで変えても同じ）
-    const fsl = saleOn() ? S.data.items.filter(i => i.ry || i.rno) : [];
+    var byId = {};
+    S.data.items.forEach(i => byId[i.id] = i);
+    var fsl = saleOn() ? S.data.items.filter(i => i.ry || i.rno) : [];
     if (fsl.length) {
-      h += `<section data-sec="sale"><h2 class="fsh"><span class="tag fs"><span>${esc(L.fs)}</span></span> ${esc(L.fsH)}</h2><div class="grid">`;
-      fsl.forEach(i => { const has = q(key(i.id, 'y')) || q(key(i.id, 'n')); h += `<div class="c fsc${has ? ' has' : ''}" data-id="${esc(i.id)}" data-q="${esc(i.n.toLowerCase())}"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div>${optsGrid(i)}</div>`; });
-      h += `</div></section>`;
+      h += "<section data-sec=\"sale\"><h2 class=\"fsh\"><span class=\"tag fs\"><span>".concat(esc(L.fs), "</span></span> ").concat(esc(L.fsH), "</h2><div class=\"grid\">");
+      fsl.forEach(i => {
+        var has = q(key(i.id, 'y')) || q(key(i.id, 'n'));
+        h += "<div class=\"c fsc".concat(has ? ' has' : '', "\" data-id=\"").concat(esc(i.id), "\" data-q=\"").concat(esc(i.n.toLowerCase()), "\"><img src=\"").concat(img(i.id), "\" alt=\"\" loading=\"lazy\" onerror=\"imgErr(this)\"><div class=\"nm\">").concat(esc(i.n), "</div>").concat(optsGrid(i), "</div>");
+      });
+      h += "</div></section>";
     }
-    const rec = S.data.rec.map(id => byId[id]).filter(Boolean);
+    var rec = S.data.rec.map(id => byId[id]).filter(Boolean);
     if (rec.length) {
-      h += `<section data-sec="rec"><h2><span class="tag"><span>${esc(L.rec)}</span></span> ${esc(L.recH)}</h2><div class="recs">`;
-      rec.forEach(i => { h += `<div class="rc" data-q="${esc(i.n.toLowerCase())}"><span class="tag rib"><span>${esc(L.rec)}</span></span><div class="hd"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div></div>${optsRec(i)}</div>`; });
-      h += `</div></section>`;
+      h += "<section data-sec=\"rec\"><h2><span class=\"tag\"><span>".concat(esc(L.rec), "</span></span> ").concat(esc(L.recH), "</h2><div class=\"recs\">");
+      rec.forEach(i => {
+        h += "<div class=\"rc\" data-q=\"".concat(esc(i.n.toLowerCase()), "\"><span class=\"tag rib\"><span>").concat(esc(L.rec), "</span></span><div class=\"hd\"><img src=\"").concat(img(i.id), "\" alt=\"\" loading=\"lazy\" onerror=\"imgErr(this)\"><div class=\"nm\">").concat(esc(i.n), "</div></div>").concat(optsRec(i), "</div>");
+      });
+      h += "</div></section>";
     }
-    [['ポケモン', L.poke], ['ワンピース', L.op], ['その他', L.etc]].forEach(([ch, name]) => {
-      const list = S.data.items.filter(i => i.ch === ch);
+    [['ポケモン', L.poke], ['ワンピース', L.op], ['その他', L.etc]].forEach(_ref3 => {
+      var _ref4 = _slicedToArray(_ref3, 2),
+        ch = _ref4[0],
+        name = _ref4[1];
+      var list = S.data.items.filter(i => i.ch === ch);
       if (!list.length) return;
-      h += `<section data-sec="${ch}"><h2>${esc(name)}</h2><div class="grid">`;
-      list.forEach(i => { const has = q(key(i.id, 'y')) || q(key(i.id, 'n')), on = saleOn() && (i.ry || i.rno); h += `<div class="c${has ? ' has' : ''}${on ? ' fsc' : ''}" data-id="${esc(i.id)}" data-q="${esc(i.n.toLowerCase())}"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div>${optsGrid(i)}</div>`; });
-      h += `</div></section>`;
+      h += "<section data-sec=\"".concat(ch, "\"><h2>").concat(esc(name), "</h2><div class=\"grid\">");
+      list.forEach(i => {
+        var has = q(key(i.id, 'y')) || q(key(i.id, 'n')),
+          on = saleOn() && (i.ry || i.rno);
+        h += "<div class=\"c".concat(has ? ' has' : '').concat(on ? ' fsc' : '', "\" data-id=\"").concat(esc(i.id), "\" data-q=\"").concat(esc(i.n.toLowerCase()), "\"><img src=\"").concat(img(i.id), "\" alt=\"\" loading=\"lazy\" onerror=\"imgErr(this)\"><div class=\"nm\">").concat(esc(i.n), "</div>").concat(optsGrid(i), "</div>");
+      });
+      h += "</div></section>";
     });
     if (S.data.singles.length) {
-      h += `<section data-sec="sgl"><h2>${esc(L.sglH)}</h2><div class="sgn">${esc(L.single)}</div>`;
-      S.data.singles.forEach(i => { h += `<div class="sg" data-q="${esc(i.n.toLowerCase())}"><img src="${img(i.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="nm">${esc(i.n)}</div><div class="pr yen">${yen(i.y)} <small>/ ${esc(L.per)}${fx(i.y) ? ' · ≈ ' + fx(i.y) : ''}</small></div>${stepper(key(i.id, 'y'))}</div>`; });
-      h += `</section>`;
+      h += "<section data-sec=\"sgl\"><h2>".concat(esc(L.sglH), "</h2><div class=\"sgn\">").concat(esc(L.single), "</div>");
+      S.data.singles.forEach(i => {
+        h += "<div class=\"sg\" data-q=\"".concat(esc(i.n.toLowerCase()), "\"><img src=\"").concat(img(i.id), "\" alt=\"\" loading=\"lazy\" onerror=\"imgErr(this)\"><div class=\"nm\">").concat(esc(i.n), "</div><div class=\"pr yen\">").concat(yen(i.y), " <small>/ ").concat(esc(L.per)).concat(fx(i.y) ? ' · ≈ ' + fx(i.y) : '', "</small></div>").concat(stepper(key(i.id, 'y')), "</div>");
+      });
+      h += "</section>";
     }
-    h += `<div class="msg" id="none" style="display:none">${esc(L.none)}</div>`;
-    h += `<div class="note">${esc(L.n1)}<br>${esc(L.n2)}</div>`;
+    h += "<div class=\"msg\" id=\"none\" style=\"display:none\">".concat(esc(L.none), "</div>");
+    h += "<div class=\"note\">".concat(esc(L.n1), "<br>").concat(esc(L.n2), "</div>");
   }
   document.getElementById('root').innerHTML = h;
-  renderNav(); applyFind();
+  renderNav();
+  applyFind();
   renderBar();
 }
 function renderNav() {
-  const L = t(), nav = document.getElementById('nav');
-  if (!S.data) { nav.innerHTML = ''; return; }
-  const secs = [['sale', '🔥 ' + L.fs], ['rec', L.rec], ['ポケモン', L.poke], ['ワンピース', L.op], ['その他', L.etc], ['sgl', L.sgl]].filter(([k]) => document.querySelector(`section[data-sec="${k}"]`));
-  nav.innerHTML = secs.map(([k, n]) => `<button data-nav="${k}">${esc(n)}</button>`).join('');
+  var L = t(),
+    nav = document.getElementById('nav');
+  if (!S.data) {
+    nav.innerHTML = '';
+    return;
+  }
+  var secs = [['sale', '🔥 ' + L.fs], ['rec', L.rec], ['ポケモン', L.poke], ['ワンピース', L.op], ['その他', L.etc], ['sgl', L.sgl]].filter(_ref5 => {
+    var _ref6 = _slicedToArray(_ref5, 1),
+      k = _ref6[0];
+    return document.querySelector("section[data-sec=\"".concat(k, "\"]"));
+  });
+  nav.innerHTML = secs.map(_ref7 => {
+    var _ref8 = _slicedToArray(_ref7, 2),
+      k = _ref8[0],
+      n = _ref8[1];
+    return "<button data-nav=\"".concat(k, "\">").concat(esc(n), "</button>");
+  }).join('');
   document.getElementById('q').placeholder = '🔍 ' + L.find;
 }
-// 検索：画面を作り直さず、合わない商品を隠すだけ（キーボードを閉じない）
 function applyFind() {
-  const v = (document.getElementById('q').value || '').trim().toLowerCase();
+  var v = (document.getElementById('q').value || '').trim().toLowerCase();
   document.getElementById('srch').classList.toggle('has', !!v);
-  let hit = 0;
+  var hit = 0;
   document.querySelectorAll('section[data-sec]').forEach(sec => {
-    let n = 0;
-    sec.querySelectorAll('[data-q]').forEach(el => { const ok = !v || el.dataset.q.includes(v); el.style.display = ok ? '' : 'none'; if (ok) n++; });
-    sec.style.display = n ? '' : 'none'; hit += n;
+    var n = 0;
+    sec.querySelectorAll('[data-q]').forEach(el => {
+      var ok = !v || el.dataset.q.includes(v);
+      el.style.display = ok ? '' : 'none';
+      if (ok) n++;
+    });
+    sec.style.display = n ? '' : 'none';
+    hit += n;
   });
-  const none = document.getElementById('none'); if (none) none.style.display = v && !hit ? '' : 'none';
+  var none = document.getElementById('none');
+  if (none) none.style.display = v && !hit ? '' : 'none';
 }
 function renderBar() {
-  const L = t(), { b, c, n, s } = totals(), f = fx(s);
-  document.getElementById('bar').innerHTML =
-    `<div class="t" data-list role="button"><span>${esc(cntText(L, b, c))} · ${esc(L.items)}<small>${esc(L.barNote)}</small><span class="lk">▲ ${esc(L.list)}</span>${cartIsCopied() ? `<br><button class="fr" data-fresh>${esc(L.fresh)}</button>` : ''}</span><span class="r"><b class="yen">${yen(s)}</b>${f ? `<small class="yen">≈ ${f}</small>` : ''}</span></div>` +
-    `<div class="bt"><button class="red" data-go="dm"${n ? '' : ' aria-disabled="true"'}>${esc(L.dm)}</button><button class="wa" data-go="wa"${n && S.data && S.data.wa ? '' : ' aria-disabled="true"'}${S.data && S.data.wa ? '' : ' disabled'}>${esc(L.wa)}</button></div>`;
+  var L = t(),
+    _totals = totals(),
+    b = _totals.b,
+    c = _totals.c,
+    n = _totals.n,
+    s = _totals.s,
+    f = fx(s);
+  document.getElementById('bar').innerHTML = "<div class=\"t\" data-list role=\"button\"><span>".concat(esc(cntText(L, b, c)), " \xB7 ").concat(esc(L.items), "<small>").concat(esc(L.barNote), "</small><span class=\"lk\">\u25B2 ").concat(esc(L.list), "</span>").concat(cartIsCopied() ? "<br><button class=\"fr\" data-fresh>".concat(esc(L.fresh), "</button>") : '', "</span><span class=\"r\"><b class=\"yen\">").concat(yen(s), "</b>").concat(f ? "<small class=\"yen\">\u2248 ".concat(f, "</small>") : '', "</span></div>") + "<div class=\"bt\"><button class=\"red\" data-go=\"dm\"".concat(n ? '' : ' aria-disabled="true"', ">").concat(esc(L.dm), "</button><button class=\"wa\" data-go=\"wa\"").concat(n && S.data && S.data.wa ? '' : ' aria-disabled="true"').concat(S.data && S.data.wa ? '' : ' disabled', ">").concat(esc(L.wa), "</button></div>");
 }
-// 数を変えたとき：画面全体を作り直さず、その欄と下の帯だけ直す（入力中のキーボードを閉じない）
 function refreshKey(k) {
-  document.querySelectorAll(`.sw[data-sw="${k}"]`).forEach(sw => {
-    const open = !!sw.querySelector('input.q');
+  document.querySelectorAll(".sw[data-sw=\"".concat(k, "\"]")).forEach(sw => {
+    var open = !!sw.querySelector('input.q');
     if (q(k) && !open) sw.innerHTML = stepIn(k);
-    const typing = document.activeElement && document.activeElement.matches('input.q') && sw.contains(document.activeElement);
+    var typing = document.activeElement && document.activeElement.matches('input.q') && sw.contains(document.activeElement);
     if (!q(k) && open && !typing) sw.innerHTML = stepIn(k);
   });
   document.body.classList.toggle('empty', !totals().n);
-  document.querySelectorAll(`input.q[data-k="${k}"]`).forEach(el => { if (document.activeElement !== el) el.value = q(k); el.classList.toggle('n', !!q(k)); });
-  const id = k.slice(0, -1);
-  document.querySelectorAll(`.c[data-id="${id}"]`).forEach(el => el.classList.toggle('has', !!(q(id + 'y') || q(id + 'n'))));
+  document.querySelectorAll("input.q[data-k=\"".concat(k, "\"]")).forEach(el => {
+    if (document.activeElement !== el) el.value = q(k);
+    el.classList.toggle('n', !!q(k));
+  });
+  var id = k.slice(0, -1);
+  document.querySelectorAll(".c[data-id=\"".concat(id, "\"]")).forEach(el => el.classList.toggle('has', !!(q(id + 'y') || q(id + 'n'))));
   renderBar();
   refreshSheet(k);
 }
-
-// ===== 確認の画面 =====
-// 選んだ商品の一覧＝送る前の確認（1枚）。ここで数を変えたり消したりできる
 function openSheet(kind) {
   if (!totals().n) return;
   S.sheet = kind;
@@ -708,112 +1327,317 @@ function openSheet(kind) {
   document.getElementById('sheet').classList.add('on');
 }
 function renderSheet() {
-  const L = t(), { b, c, s } = totals(), f = fx(s), kind = S.sheet;
-  if (!b && !c) { closeSheet(); return; }
-  const rows = lines().map(l => { const k = key(l.i.id, l.v);
-    return `<div class="ln" data-ln="${k}"><div class="nm2">${esc(l.i.n + vlabel(l, S.lang))}<small class="yen" data-lp="${k}">${l.ask ? esc(L.ask) : yen(l.p * l.n)}</small></div>${stepper(k)}<button class="rm" data-rm="${k}" aria-label="${esc(L.rm)}">✕</button></div>`; }).join('');
-  const wa = S.data && S.data.wa;
-  const btn = kind === 'wa' ? `<button class="go wa" data-ok="wa">${esc(L.goWa)}</button>`
-    : kind === 'dm' ? `<button class="go red" data-ok="dm">${esc(L.goDm)}</button>`
-    : `<div class="two"><button class="go red" data-ok="dm">${esc(L.dm)}</button>${wa ? `<button class="go wa" data-ok="wa">${esc(L.wa)}</button>` : ''}</div>`;
-  document.getElementById('sheetIn').innerHTML =
-    `<h3>${esc(L.chk)}</h3><div id="shRows">${rows}</div><div class="sum"><span id="shB">${esc(L.total)} · ${esc(cntText(L, b, c))}</span><b class="yen" id="shS">${yen(s)}</b></div><div class="fxl yen" id="shF">${f ? '≈ ' + f : ''}</div>${totals().a ? `<div class="fxl" id="shA">${esc(L.askSum)}</div>` : ''}` +
-    `<button class="clr" data-clear>🗑 ${esc(L.clear)}</button>` +
-    `<ul><li>${esc(L.n1)}</li><li>${esc(L.n2)}</li><li>${esc(L.n3)}</li></ul>` + btn +
-    `<button class="x" data-close>${esc(L.back)}</button>` +
-    `<textarea id="fallback" readonly style="display:none;width:100%;height:160px;margin-top:10px;background:#0d0c09;color:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px"></textarea>`;
-}
-// 一覧を開いたまま数を変えたとき：入力中は欄を作り直さず、金額だけ直す
-function refreshSheet(k) {
-  if (!S.sheet) return;
-  const typing = document.activeElement && document.activeElement.matches('#sheetIn input.q');
-  const row = document.querySelector(`#sheetIn [data-ln="${k}"]`);
-  if (!typing && (!q(k) || !row)) { renderSheet(); return; }
-  const L = t(), { b, c, s } = totals(), f = fx(s);
-  const l = lines().find(x => key(x.i.id, x.v) === k);
-  const lp = document.querySelector(`#sheetIn [data-lp="${k}"]`); if (lp) lp.textContent = l ? (l.ask ? L.ask : yen(l.p * l.n)) : yen(0);
-  const e1 = document.getElementById('shB'); if (e1) e1.textContent = `${L.total} · ${cntText(L, b, c)}`;
-  const e2 = document.getElementById('shS'); if (e2) e2.textContent = yen(s);
-  const e3 = document.getElementById('shF'); if (e3) e3.textContent = f ? '≈ ' + f : '';
-}
-function closeSheet() { document.getElementById('sheet').classList.remove('on'); S.sheet = null; }
-async function copyText(s) {
-  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(s); return true; } } catch (e) {}
-  try {
-    const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
-    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, s.length);
-    const ok = document.execCommand('copy'); ta.remove(); return ok;
-  } catch (e) { return false; }
-}
-function toast(s, undo, ms) {
-  const el = document.getElementById('toast');
-  el.innerHTML = esc(s) + (undo ? `<button data-undo>${esc(t().undo)}</button>` : '');
-  toast.undo = undo || null; el.style.display = 'block';
-  clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; toast.undo = null; }, ms || 3200);
-}
-async function go(kind) {
-  const L = t(), text = orderText();
-  if (S.pv) { toast(L.pv); return; }
-  if (kind === 'wa') {
-    const num = S.data && S.data.wa;
-    if (!num) return;
-    rememberPick();
-    location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+  var L = t(),
+    _totals2 = totals(),
+    b = _totals2.b,
+    c = _totals2.c,
+    s = _totals2.s,
+    f = fx(s),
+    kind = S.sheet;
+  if (!b && !c) {
+    closeSheet();
     return;
   }
-  const ok = await copyText(text);
-  if (!ok) { const fb = document.getElementById('fallback'); fb.value = text; fb.style.display = 'block'; fb.focus(); fb.select(); toast(L.copyFail); return; }
-  rememberPick(); renderBar();
-  toast(L.copied);
-  const ig = igFor();
-  setTimeout(() => { closeSheet(); if (ig) location.href = 'https://ig.me/m/' + encodeURIComponent(ig); }, 900);
+  var rows = lines().map(l => {
+    var k = key(l.i.id, l.v);
+    return "<div class=\"ln\" data-ln=\"".concat(k, "\"><div class=\"nm2\">").concat(esc(l.i.n + vlabel(l, S.lang)), "<small class=\"yen\" data-lp=\"").concat(k, "\">").concat(l.ask ? esc(L.ask) : yen(l.p * l.n), "</small></div>").concat(stepper(k), "<button class=\"rm\" data-rm=\"").concat(k, "\" aria-label=\"").concat(esc(L.rm), "\">\u2715</button></div>");
+  }).join('');
+  var wa = S.data && S.data.wa;
+  var btn = kind === 'wa' ? "<button class=\"go wa\" data-ok=\"wa\">".concat(esc(L.goWa), "</button>") : kind === 'dm' ? "<button class=\"go red\" data-ok=\"dm\">".concat(esc(L.goDm), "</button>") : "<div class=\"two\"><button class=\"go red\" data-ok=\"dm\">".concat(esc(L.dm), "</button>").concat(wa ? "<button class=\"go wa\" data-ok=\"wa\">".concat(esc(L.wa), "</button>") : '', "</div>");
+  document.getElementById('sheetIn').innerHTML = "<h3>".concat(esc(L.chk), "</h3><div id=\"shRows\">").concat(rows, "</div><div class=\"sum\"><span id=\"shB\">").concat(esc(L.total), " \xB7 ").concat(esc(cntText(L, b, c)), "</span><b class=\"yen\" id=\"shS\">").concat(yen(s), "</b></div><div class=\"fxl yen\" id=\"shF\">").concat(f ? '≈ ' + f : '', "</div>").concat(totals().a ? "<div class=\"fxl\" id=\"shA\">".concat(esc(L.askSum), "</div>") : '') + "<button class=\"clr\" data-clear>\uD83D\uDDD1 ".concat(esc(L.clear), "</button>") + "<ul><li>".concat(esc(L.n1), "</li><li>").concat(esc(L.n2), "</li><li>").concat(esc(L.n3), "</li></ul>") + btn + "<button class=\"x\" data-close>".concat(esc(L.back), "</button>") + "<textarea id=\"fallback\" readonly style=\"display:none;width:100%;height:160px;margin-top:10px;background:#0d0c09;color:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px\"></textarea>";
 }
-
-// DMの宛先：プロフィールのリンクの最後の印で分ける（?a=hktw → 香港・台湾のアカウント）。言語を変えても変えない
-const IG_BY_MARK = { hktw: 'pokeparcel.hktw' };
+function refreshSheet(k) {
+  if (!S.sheet) return;
+  var typing = document.activeElement && document.activeElement.matches('#sheetIn input.q');
+  var row = document.querySelector("#sheetIn [data-ln=\"".concat(k, "\"]"));
+  if (!typing && (!q(k) || !row)) {
+    renderSheet();
+    return;
+  }
+  var L = t(),
+    _totals3 = totals(),
+    b = _totals3.b,
+    c = _totals3.c,
+    s = _totals3.s,
+    f = fx(s);
+  var l = lines().find(x => key(x.i.id, x.v) === k);
+  var lp = document.querySelector("#sheetIn [data-lp=\"".concat(k, "\"]"));
+  if (lp) lp.textContent = l ? l.ask ? L.ask : yen(l.p * l.n) : yen(0);
+  var e1 = document.getElementById('shB');
+  if (e1) e1.textContent = "".concat(L.total, " \xB7 ").concat(cntText(L, b, c));
+  var e2 = document.getElementById('shS');
+  if (e2) e2.textContent = yen(s);
+  var e3 = document.getElementById('shF');
+  if (e3) e3.textContent = f ? '≈ ' + f : '';
+}
+function closeSheet() {
+  document.getElementById('sheet').classList.remove('on');
+  S.sheet = null;
+}
+function copyText(_x) {
+  return _copyText.apply(this, arguments);
+}
+function _copyText() {
+  _copyText = _asyncToGenerator(_regenerator().m(function _callee2(s) {
+    var ta, ok, _t2, _t3;
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.p = _context2.n) {
+        case 0:
+          _context2.p = 0;
+          if (!(navigator.clipboard && window.isSecureContext)) {
+            _context2.n = 2;
+            break;
+          }
+          _context2.n = 1;
+          return navigator.clipboard.writeText(s);
+        case 1:
+          return _context2.a(2, true);
+        case 2:
+          _context2.n = 4;
+          break;
+        case 3:
+          _context2.p = 3;
+          _t2 = _context2.v;
+        case 4:
+          _context2.p = 4;
+          ta = document.createElement('textarea');
+          ta.value = s;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, s.length);
+          ok = document.execCommand('copy');
+          ta.remove();
+          return _context2.a(2, ok);
+        case 5:
+          _context2.p = 5;
+          _t3 = _context2.v;
+          return _context2.a(2, false);
+      }
+    }, _callee2, null, [[4, 5], [0, 3]]);
+  }));
+  return _copyText.apply(this, arguments);
+}
+function toast(s, undo, ms) {
+  var el = document.getElementById('toast');
+  el.innerHTML = esc(s) + (undo ? "<button data-undo>".concat(esc(t().undo), "</button>") : '');
+  toast.undo = undo || null;
+  el.style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => {
+    el.style.display = 'none';
+    toast.undo = null;
+  }, ms || 3200);
+}
+function go(_x2) {
+  return _go.apply(this, arguments);
+}
+function _go() {
+  _go = _asyncToGenerator(_regenerator().m(function _callee3(kind) {
+    var L, text, num, ok, fb, ig;
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.n) {
+        case 0:
+          L = t(), text = orderText();
+          if (!S.pv) {
+            _context3.n = 1;
+            break;
+          }
+          toast(L.pv);
+          return _context3.a(2);
+        case 1:
+          if (!(kind === 'wa')) {
+            _context3.n = 3;
+            break;
+          }
+          num = S.data && S.data.wa;
+          if (num) {
+            _context3.n = 2;
+            break;
+          }
+          return _context3.a(2);
+        case 2:
+          rememberPick();
+          location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+          return _context3.a(2);
+        case 3:
+          _context3.n = 4;
+          return copyText(text);
+        case 4:
+          ok = _context3.v;
+          if (ok) {
+            _context3.n = 5;
+            break;
+          }
+          fb = document.getElementById('fallback');
+          fb.value = text;
+          fb.style.display = 'block';
+          fb.focus();
+          fb.select();
+          toast(L.copyFail);
+          return _context3.a(2);
+        case 5:
+          rememberPick();
+          renderBar();
+          toast(L.copied);
+          ig = igFor();
+          setTimeout(() => {
+            closeSheet();
+            if (ig) location.href = 'https://ig.me/m/' + encodeURIComponent(ig);
+          }, 900);
+        case 6:
+          return _context3.a(2);
+      }
+    }, _callee3);
+  }));
+  return _go.apply(this, arguments);
+}
+var IG_BY_MARK = {
+  hktw: 'pokeparcel.hktw'
+};
 function acctMark() {
   try {
     if (ownMark) return IG_BY_MARK[ownMark] ? ownMark : '';
-    const m = (new URLSearchParams(location.search).get('a') || '').toLowerCase();
-    if (m && IG_BY_MARK[m]) { sessionStorage.setItem('ppo_acct', m); return m; }
+    var _m = (new URLSearchParams(location.search).get('a') || '').toLowerCase();
+    if (_m && IG_BY_MARK[_m]) {
+      sessionStorage.setItem('ppo_acct', _m);
+      return _m;
+    }
     return sessionStorage.getItem('ppo_acct') || '';
-  } catch (e) { return ''; }
+  } catch (e) {
+    return '';
+  }
 }
-function igFor() { if (S.shopId) return (S.shop && S.shop.ig) || ''; const m = acctMark(); return (m && IG_BY_MARK[m]) || (S.data && S.data.ig) || ''; }
-
-// ===== 操作 =====
+function igFor() {
+  if (S.shopId) return S.shop && S.shop.ig || '';
+  var m = acctMark();
+  return m && IG_BY_MARK[m] || S.data && S.data.ig || '';
+}
 document.addEventListener('click', e => {
-  const el = e.target.closest('button,[data-close],[data-list]');
-  if (el && el.hasAttribute('data-undo')) { const u = toast.undo; document.getElementById('toast').style.display = 'none'; toast.undo = null; if (u) u(); return; }
-  if (el && el.hasAttribute('data-fresh')) { e.stopPropagation(); clearAll(); return; }
+  var el = e.target.closest('button,[data-close],[data-list]');
+  if (el && el.hasAttribute('data-undo')) {
+    var u = toast.undo;
+    document.getElementById('toast').style.display = 'none';
+    toast.undo = null;
+    if (u) u();
+    return;
+  }
+  if (el && el.hasAttribute('data-fresh')) {
+    e.stopPropagation();
+    clearAll();
+    return;
+  }
   if (!el) return;
-  if (el.dataset.lang) { S.lang = el.dataset.lang; store.setItem('ppo_lang', S.lang); render(); return; }
-  if (el.dataset.k && el.dataset.d) { const k = el.dataset.k; setQ(k, q(k) + Number(el.dataset.d)); refreshKey(k); return; }
-  if (el.dataset.go) { if (!totals().n) { toast(t().pick); return; } openSheet(el.dataset.go); return; }
-  if (el.hasAttribute('data-list')) { openSheet('list'); return; }
-  if (el.hasAttribute('data-clear')) { clearAll(); return; }
-  if (el.hasAttribute('data-again')) { addLast(); return; }
-  if (el.dataset.nav) { const sec = document.querySelector(`section[data-sec="${el.dataset.nav}"]`); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b === el)); return; }
-  if (el.id === 'qx') { document.getElementById('q').value = ''; applyFind(); return; }
-  if (el.dataset.rm) { const k = el.dataset.rm; setQ(k, 0); refreshKey(k); return; }
-  if (el.dataset.ok) { go(el.dataset.ok); return; }
-  if (el.hasAttribute('data-close')) { closeSheet(); return; }
+  if (el.dataset.lang) {
+    S.lang = el.dataset.lang;
+    store.setItem('ppo_lang', S.lang);
+    render();
+    return;
+  }
+  if (el.dataset.k && el.dataset.d) {
+    var k = el.dataset.k;
+    setQ(k, q(k) + Number(el.dataset.d));
+    refreshKey(k);
+    return;
+  }
+  if (el.dataset.go) {
+    if (!totals().n) {
+      toast(t().pick);
+      return;
+    }
+    openSheet(el.dataset.go);
+    return;
+  }
+  if (el.hasAttribute('data-list')) {
+    openSheet('list');
+    return;
+  }
+  if (el.hasAttribute('data-clear')) {
+    clearAll();
+    return;
+  }
+  if (el.hasAttribute('data-again')) {
+    addLast();
+    return;
+  }
+  if (el.dataset.nav) {
+    var sec = document.querySelector("section[data-sec=\"".concat(el.dataset.nav, "\"]"));
+    if (sec) sec.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b === el));
+    return;
+  }
+  if (el.id === 'qx') {
+    document.getElementById('q').value = '';
+    applyFind();
+    return;
+  }
+  if (el.dataset.rm) {
+    var _k = el.dataset.rm;
+    setQ(_k, 0);
+    refreshKey(_k);
+    return;
+  }
+  if (el.dataset.ok) {
+    go(el.dataset.ok);
+    return;
+  }
+  if (el.hasAttribute('data-close')) {
+    closeSheet();
+    return;
+  }
 });
 document.addEventListener('input', e => {
-  const el = e.target;
+  var el = e.target;
   if (!el.matches || !el.matches('input.q')) return;
   el.value = el.value.replace(/\D/g, '').slice(0, 3);
-  setQ(el.dataset.k, el.value); refreshKey(el.dataset.k);
+  setQ(el.dataset.k, el.value);
+  refreshKey(el.dataset.k);
 });
-document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input.q')) setTimeout(() => e.target.select(), 0); });
-document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input.q')) { const k = e.target.dataset.k; e.target.value = q(k); setTimeout(() => refreshKey(k), 0); } });
+document.addEventListener('focusin', e => {
+  if (e.target.matches && e.target.matches('input.q')) setTimeout(() => e.target.select(), 0);
+});
+document.addEventListener('focusout', e => {
+  if (e.target.matches && e.target.matches('input.q')) {
+    var k = e.target.dataset.k;
+    e.target.value = q(k);
+    setTimeout(() => refreshKey(k), 0);
+  }
+});
 document.getElementById('q').addEventListener('input', applyFind);
-document.getElementById('cur').addEventListener('change', e => { S.cur = e.target.value; store.setItem('ppo_cur', S.cur); render(); });
+document.getElementById('cur').addEventListener('change', e => {
+  S.cur = e.target.value;
+  store.setItem('ppo_cur', S.cur);
+  render();
+});
 loadCart();
 render();
 load();
-// テスト用に外から見えるようにする
-window.PPO_TEST = { S, T, applyShop, sk, pickLang, pickCur, tidy, norm, orderText, lines, totals, setQ, fx, render, igFor, addLast, clearAll, loadCart, freshen };
+window.PPO_TEST = {
+  S,
+  T,
+  applyShop,
+  sk,
+  pickLang,
+  pickCur,
+  tidy,
+  norm,
+  orderText,
+  lines,
+  totals,
+  setQ,
+  fx,
+  render,
+  igFor,
+  addLast,
+  clearAll,
+  loadCart,
+  freshen
+};
 </script>
 </body>
 </html>
